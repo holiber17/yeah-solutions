@@ -313,7 +313,6 @@ section{padding:var(--s-8) var(--borde) 0}
 .obras.top .escenario{height:clamp(300px, 28vw, 380px)}
 [hidden]{display:none!important}
 .obras.chicas{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-5) var(--s-4)}
-@media (min-width:1081px){.obras.mas{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .obras.chicas .escenario{height:clamp(220px, 19vw, 250px)}
 .obras.chicas h4{font-size:var(--t-lg)}
 .obras.chicas .desc{font-size:var(--t-sm)}
@@ -669,6 +668,44 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 
   <h3 class="grupo">Más trabajos</h3>
   <div class="obras chicas mas">
+    <article class="obra" id="p-pulso" style="--t1:#F0EBFF;--t2:#D5C8F4">
+      <div class="marco">
+        <button class="escenario" type="button" data-toy="pulso" aria-label="Pulso Studio: programar publicación de ejemplo" aria-describedby="pulso-muestra">
+          <span class="toy pulso-agenda" aria-hidden="true" data-programada="false">
+            <span class="pulso-cab"><b>Calendario editorial</b><span>Instagram</span></span>
+            <span class="pulso-dias">
+              <span>Lun<b>14</b></span><span>Mar<b>15</b></span><span>Mié<b>16</b></span>
+            </span>
+            <span class="pulso-pieza">
+              <b>Carrusel</b>
+              <span class="pulso-estado">Borrador</span>
+            </span>
+            <span class="pulso-accion">Programar ejemplo</span>
+          </span>
+        </button>
+        <span class="sr" aria-live="polite"></span>
+        <span class="muestra" id="pulso-muestra">Datos de muestra</span>
+      </div>
+      <div class="obra-txt">
+        <p class="estado proto">Piloto</p>
+        <h4>Pulso Studio</h4>
+        <p class="desc">Organiza el contenido de varias marcas en un calendario. Prepara, revisa y programa publicaciones de Instagram desde un mismo lugar.</p>
+      </div>
+    </article>
+
+    <article class="obra" id="p-acse" style="--t1:#EEF3F8;--t2:#D3E0EB">
+      <div class="marco">
+        <button class="escenario" type="button" data-toy="acse" aria-label="ACSECURECCS: la cámara vuelve a buscarte"></button>
+        <span class="sr" aria-live="polite"></span>
+      </div>
+      <div class="obra-txt">
+        <p class="estado">Entregado</p>
+        <h4>ACSECURECCS</h4>
+        <p class="desc">Landing y cotizador para una empresa de seguridad, redes y Starlink. El cliente arma lo que necesita y la empresa recibe el pedido completo.</p>
+        <a class="abrir" href="https://acsecureccs.netlify.app/" target="_blank" rel="noopener">Abrir sitio <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2h7v7M12 2 3 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </article>
+
     <article class="obra" id="p-licoradar" style="--t1:#FFEDE7;--t2:#FDCDBF">
       <div class="marco">
         <button class="escenario" type="button" data-toy="licoradar" aria-label="LicoRadar: buscar otra vez licorerías abiertas"></button>
@@ -694,18 +731,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
         <h4>LicoApp</h4>
         <p class="desc">App para licorerías con pedidos, inventario, turnos y sucursales. Lo que se vende en una caja se ve al instante en las demás.</p>
         <p class="meta">Svelte y Supabase, instalable como app.</p>
-      </div>
-    </article>
-
-    <article class="obra" id="p-acse" style="--t1:#EEF3F8;--t2:#D3E0EB">
-      <div class="marco">
-        <button class="escenario" type="button" data-toy="acse" aria-label="ACSECURECCS: la cámara vuelve a buscarte"></button>
-        <span class="sr" aria-live="polite"></span>
-      </div>
-      <div class="obra-txt">
-        <p class="estado">Entregado</p>
-        <h4>ACSECURECCS</h4>
-        <p class="desc">Landing y cotizador para una empresa de seguridad, redes y Starlink. El cliente arma lo que necesita y la empresa recibe el pedido completo.</p>
       </div>
     </article>
 
@@ -945,6 +970,36 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   border-bottom:2px dashed #c4ac78
 }
 .obras.chicas .lr-disco{--w:clamp(148px,58%,174px)}
+/* Pulso Studio */
+.pulso-agenda{
+  left:50%;bottom:20%;width:min(82%,248px);margin-left:max(-41%,-124px);
+  padding:0 10px 9px;border-radius:15px;text-align:left;color:#302654;background:#fffdf8;
+  box-shadow:inset 0 -3px 4px #e1d9ee,0 18px 24px -14px rgba(49,32,90,.45)
+}
+.pulso-agenda::before,.pulso-agenda::after{
+  content:"";position:absolute;top:-7px;width:7px;height:15px;border-radius:5px;
+  background:linear-gradient(90deg,#20183b,#6d5d9b 55%,#302654);
+  box-shadow:0 2px 3px rgba(21,16,37,.32)
+}
+.pulso-agenda::before{left:22px}
+.pulso-agenda::after{right:22px}
+.pulso-cab{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;
+  margin:0 -10px;padding:13px 10px 8px;border-radius:15px 15px 0 0;
+  background:#382b60;color:#fff;font-size:.75rem
+}
+.pulso-cab span{color:#eee6ff;font-size:.6875rem}
+.pulso-dias{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}
+.pulso-dias span{display:grid;place-items:center;padding:2px 0;border-radius:6px;background:#f0ebfa;font-size:.6875rem}
+.pulso-dias b{font-size:.8125rem;line-height:1.05;font-variant-numeric:tabular-nums}
+.pulso-agenda[data-programada="true"] .pulso-dias span:nth-child(2){background:#cbe9d7;color:#164632}
+.pulso-pieza{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;
+  padding:5px 6px;border-radius:6px;background:#f6e2a9;color:#32274c;font-size:.6875rem
+}
+.pulso-estado{font-weight:750}
+.pulso-agenda[data-programada="true"] .pulso-pieza{background:#cbe9d7;color:#164632}
+.pulso-accion{display:block;margin-top:5px;color:#433471;font-size:.75rem;font-weight:800;text-align:center}
 /* LicoRadar */
 .lr-disco{--w:clamp(172px, 60%, 230px);bottom:7%}
 .haz{position:absolute;inset:11%;border-radius:50%;will-change:transform;
@@ -2993,6 +3048,41 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       },
       aviso: function () { return 'Venta de muestra cobrada. Pollo entero, 2 kilos, 8 dólares. Ticket emitido.'; },
       quieto: function () { if (ticket) ticket.cancel(); cuerpo.quieto(); }
+    };
+    cuerpo.paso(0, 0);
+    return t;
+  };
+
+  /* Pulso Studio: una pieza de ejemplo pasa del borrador al calendario */
+  CONSTRUCTORES.pulso = function (raiz) {
+    var sombra = piezaBase(raiz), agenda = $('.pulso-agenda', raiz);
+    var pieza = $('.pulso-pieza', agenda), estado = $('.pulso-estado', agenda);
+    var accion = $('.pulso-accion', agenda);
+    var cuerpo = new Cuerpo(agenda, { sombra: sombra, inc: 6, amp: 2, respira: 0.004 });
+    var puntero = [0, 0], programada = false, movimiento = null;
+    var t = {
+      leer: function () { puntero = local(raiz.getBoundingClientRect()); },
+      paso: function (tt, dt) { cuerpo.paso(tt, dt, puntero[0], puntero[1]); },
+      momento: function () { cuerpo.golpe(0.4); },
+      toque: function () {
+        programada = !programada;
+        agenda.dataset.programada = String(programada);
+        estado.textContent = programada ? 'Programada · 12:00' : 'Borrador';
+        accion.textContent = programada ? 'Volver al borrador' : 'Programar ejemplo';
+        raiz.setAttribute('aria-label', 'Pulso Studio: ' + (programada ? 'volver al borrador' : 'programar publicación de ejemplo'));
+        if (movimiento) movimiento.cancel();
+        if (!quietud()) {
+          cuerpo.golpe(0.7);
+          movimiento = pieza.animate(
+            [{ transform: 'translateY(5px)', opacity: 0.55 }, { transform: 'none', opacity: 1 }],
+            { duration: 320, easing: 'ease-out' }
+          );
+        }
+      },
+      aviso: function () {
+        return programada ? 'Publicación de ejemplo programada para el martes 15 a las 12:00.' : 'Publicación de ejemplo devuelta al borrador.';
+      },
+      quieto: function () { if (movimiento) movimiento.cancel(); cuerpo.quieto(); }
     };
     cuerpo.paso(0, 0);
     return t;
