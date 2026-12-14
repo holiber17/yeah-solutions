@@ -7,7 +7,7 @@
   const pause = document.querySelector('#pausa');
   const header = document.querySelector('.cabecera');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const wideOpening = matchMedia('(min-width: 1050px)');
+  const desktop = matchMedia('(min-width: 760px)');
 
   // Zona impresa, desde la marca del comprobante hasta los totales, en la
   // captura original de 1366 × 820. El pie queda fuera del foco en móvil.
@@ -30,18 +30,13 @@
   function draw() {
     frame = 0;
     if (!geometry) return;
-    const { top, travel, width, initialWidth, initialHeight, wideWidth, wideHeight, finalHeight } = geometry;
+    const { top, travel, width, initialWidth, initialHeight, finalHeight } = geometry;
     const progress = (top - tour.getBoundingClientRect().top) / travel;
-    const widenUntil = wideWidth - initialWidth >= 24 ? .29 : 0;
-    const widening = widenUntil ? smoothStep(progress / widenUntil) : 0;
-    const eased = smoothStep((progress - widenUntil) / (1 - widenUntil));
-    // En escritorio, la pantalla completa gana espacio antes de enfocar el ticket.
-    const overviewWidth = initialWidth + (wideWidth - initialWidth) * widening;
-    const overviewHeight = initialHeight + (wideHeight - initialHeight) * widening;
-    const frameWidth = overviewWidth + (width - overviewWidth) * eased;
-    const height = overviewHeight + (finalHeight - overviewHeight) * eased;
+    const eased = smoothStep(progress);
+    const frameWidth = initialWidth + (width - initialWidth) * eased;
+    const height = initialHeight + (finalHeight - initialHeight) * eased;
     const base = width / imageWidth;
-    const initialScale = overviewWidth / width;
+    const initialScale = initialWidth / width;
     const finalScale = Math.min(width / focus.width, finalHeight / focus.height) / base;
     const scale = initialScale + (finalScale - initialScale) * eased;
     const targetX = ticket.left + ticket.width / 2;
@@ -66,11 +61,14 @@
     document.documentElement.style.setProperty('--dz-top', `${top}px`);
     const width = tour.clientWidth;
     const viewportHeight = window.innerHeight;
-    const controlsHeight = toolbar.offsetHeight + caption.offsetHeight;
-    const available = Math.min(wideOpening.matches ? 680 : 620, viewportHeight - top - controlsHeight - 8);
+    // On desktop both controls share a single row below the screenshot.
+    const controlsHeight = desktop.matches
+      ? Math.max(toolbar.offsetHeight, caption.offsetHeight)
+      : toolbar.offsetHeight + caption.offsetHeight;
+    const available = Math.min(desktop.matches ? 1080 : 620, viewportHeight - top - controlsHeight - 8);
     // Measure from the document start so resizing or pausing mid-scroll cannot
     // change the framing the visitor will see when they return to the top.
-    const openingTop = tour.getBoundingClientRect().top + window.scrollY + toolbar.offsetHeight;
+    const openingTop = tour.getBoundingClientRect().top + window.scrollY + (desktop.matches ? 0 : toolbar.offsetHeight);
     const openingRoom = Math.max(1, viewportHeight - openingTop - 12);
     const initialHeight = Math.min(openingRoom, width * imageHeight / imageWidth);
     const initialWidth = initialHeight * imageWidth / imageHeight;
@@ -83,13 +81,9 @@
       return;
     }
 
-    const wideHeight = wideOpening.matches
-      ? Math.max(initialHeight, Math.min(available, width * imageHeight / imageWidth))
-      : initialHeight;
-    const wideWidth = wideHeight * imageWidth / imageHeight;
-    const finalHeight = Math.min(available, Math.max(wideHeight, width * focus.height / focus.width));
+    const finalHeight = Math.min(available, width * focus.height / focus.width);
     const travel = Math.round(Math.max(235, Math.min(398, viewportHeight * .47)));
-    geometry = { top, travel, width, initialWidth, initialHeight, wideWidth, wideHeight, finalHeight };
+    geometry = { top, travel, width, initialWidth, initialHeight, finalHeight };
     staticTicket.hidden = true;
     tour.style.setProperty('--dz-image-width', `${width}px`);
     tour.style.setProperty('--dz-stage-height', `${finalHeight}px`);
