@@ -33,14 +33,26 @@
   // El mismo recorte del WebP y la misma caja de la textura de 512 × 1075.
   const paper = { x: 534, y: 196, width: 298, height: 426 };
   const demo = document.querySelector('#demo-dz');
-  function draw() {
+  let cameraDistance = 0;
+  let lastFrame = 0;
+  function draw(now) {
     frame = 0;
     if (!geometry) return;
     const { headerHeight, approach, travel, width, height, dx, dy, glass, paperWidth, split } = geometry;
     const distance = headerHeight - sequence.getBoundingClientRect().top;
-    // La cámara arranca mientras el teléfono aún gira. Una sola posición
-    // de scroll determina también la vuelta, sin temporizadores ni inercia.
-    const progress = Math.max(0, distance / approach);
+    // Suavizar los pasos de la rueda solo en la cámara. El documento,
+    // los enlaces directos y el panel de cobro siguen el scroll nativo.
+    const target = Math.max(0, Math.min(approach, distance));
+    const dt = lastFrame ? Math.min(50, now - lastFrame) : 16;
+    lastFrame = 0;
+    if (now && distance <= approach && Math.abs(target - cameraDistance) > .25) {
+      cameraDistance += (target - cameraDistance) * (1 - Math.exp(-dt / 55));
+      lastFrame = now;
+      queueDraw();
+    } else {
+      cameraDistance = target;
+    }
+    const progress = cameraDistance / approach;
     phone.style.setProperty('--turn', smoothStep(progress / .45));
     phone.style.setProperty('--sale', smoothStep((progress - .12) / .23));
     const zoomProgress = smoothStep((progress - .16) / .80);
@@ -112,6 +124,7 @@
     if (!glass || !phone.classList.contains('cine') || reducedMotion.matches ||
         pause.getAttribute('aria-pressed') === 'true' || height < 435) {
       geometry = null;
+      lastFrame = 0;
       captionLink.hidden = false;
       demo.style.pointerEvents = '';
       sequence.removeAttribute('data-motion');

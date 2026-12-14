@@ -2125,15 +2125,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     var activo = false, visible = true, lentos = 0, cuadros = 0, bajo = false;
     function cuadro(tiempo, delta) {
       var girando = secuencia.hasAttribute('data-motion') && Number(escena.style.getPropertyValue('--turn')) === 0;
-      if (!girando && !escena.hasAttribute('data-render')) return;
-      escena.removeAttribute('data-render');
-      if (secuencia.hasAttribute('data-motion') && secuencia.style.getPropertyValue('--phone-opacity') === '0') return;
-      if (girando) {
-        // Una vuelta cada ocho segundos. El intervalo [-π, π] garantiza
-        // el camino más corto hasta el frontal desde cualquier orientación.
-        anguloLibre += vuelta * Math.min(delta, 100) / 8000;
-        if (anguloLibre > Math.PI) anguloLibre -= vuelta;
-      }
+      if (!girando) return;
+      // El ángulo negativo mide lo que falta para el próximo frente.
+      // Solo se envuelve en reposo. Al bajar siempre crece hasta cero.
+      anguloLibre += vuelta * Math.min(delta, 100) / 8000;
+      if (anguloLibre > 0) anguloLibre -= vuelta;
       if (!bajo) {
         if (delta > 34) lentos++;
         if (cuadros > 90 && lentos > 40) { bajo = true; renderer.setPixelRatio(1); medir(); }
@@ -2142,11 +2138,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       actualizar(); pintar();
     }
     var preparado = false;
-    escuchar(escena, 'dz-paint', function () { escena.setAttribute('data-render',''); });
+    // Pintar cámara y textura en el mismo fotograma que el papel HTML.
+    escuchar(escena, 'dz-paint', function () {
+      if (!activo || secuencia.style.getPropertyValue('--phone-opacity') === '0') return;
+      actualizar(); pintar();
+    });
     function encender() {
       if (!preparado || activo || !visible || document.hidden) return;
       if (PAUSADO) { actualizar(0); pintar(); return; }
-      activo = true; gsap.ticker.add(cuadro);
+      activo = true; actualizar(); pintar(); gsap.ticker.add(cuadro);
     }
     function apagar() { if (!activo) return; activo = false; gsap.ticker.remove(cuadro); }
     var io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) encender(); else apagar(); }, { rootMargin: '80px 0px' });
