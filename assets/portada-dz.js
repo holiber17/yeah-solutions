@@ -4,6 +4,7 @@
   const pause = document.querySelector('#pausa');
   const header = document.querySelector('.cabecera');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const wideOpening = matchMedia('(min-width: 1050px)');
 
   // Área impresa del comprobante en la captura original de 1366 × 820.
   // El margen exterior del papel puede recortarse en pantallas estrechas.
@@ -13,16 +14,26 @@
   let geometry;
   let frame = 0;
 
+  function smoothStep(progress) {
+    const t = Math.max(0, Math.min(1, progress));
+    return t * t * (3 - 2 * t);
+  }
+
   function draw() {
     frame = 0;
     if (!geometry) return;
-    const { top, travel, width, initialWidth, initialHeight, finalHeight } = geometry;
-    const progress = Math.max(0, Math.min(1, (top - tour.getBoundingClientRect().top) / travel));
-    const eased = progress * progress * (3 - 2 * progress);
-    const frameWidth = initialWidth + (width - initialWidth) * eased;
-    const height = initialHeight + (finalHeight - initialHeight) * eased;
+    const { top, travel, width, initialWidth, initialHeight, wideWidth, wideHeight, finalHeight } = geometry;
+    const progress = (top - tour.getBoundingClientRect().top) / travel;
+    const widenUntil = wideWidth - initialWidth >= 24 ? .34 : 0;
+    const widening = widenUntil ? smoothStep(progress / widenUntil) : 0;
+    const eased = smoothStep((progress - widenUntil) / (1 - widenUntil));
+    // En escritorio, la pantalla completa gana espacio antes de enfocar el ticket.
+    const overviewWidth = initialWidth + (wideWidth - initialWidth) * widening;
+    const overviewHeight = initialHeight + (wideHeight - initialHeight) * widening;
+    const frameWidth = overviewWidth + (width - overviewWidth) * eased;
+    const height = overviewHeight + (finalHeight - overviewHeight) * eased;
     const base = width / imageWidth;
-    const initialScale = initialWidth / width;
+    const initialScale = overviewWidth / width;
     const finalScale = Math.min(width / (ticket.width + 8), finalHeight / (ticket.height + 28)) / base;
     const scale = initialScale + (finalScale - initialScale) * eased;
     const targetX = ticket.left + ticket.width / 2;
@@ -47,7 +58,7 @@
     document.documentElement.style.setProperty('--dz-top', `${top}px`);
     const width = tour.clientWidth;
     const viewportHeight = window.innerHeight;
-    const available = Math.min(620, viewportHeight - top - 50);
+    const available = Math.min(wideOpening.matches ? 680 : 620, viewportHeight - top - 50);
     // Measure from the document start so resizing or pausing mid-scroll cannot
     // change the framing the visitor will see when they return to the top.
     const openingTop = tour.getBoundingClientRect().top + window.scrollY;
@@ -62,9 +73,13 @@
       return;
     }
 
-    const finalHeight = Math.min(available, Math.max(initialHeight, width * (ticket.height + 28) / (ticket.width + 8)));
+    const wideHeight = wideOpening.matches
+      ? Math.max(initialHeight, Math.min(available, width * imageHeight / imageWidth))
+      : initialHeight;
+    const wideWidth = wideHeight * imageWidth / imageHeight;
+    const finalHeight = Math.min(available, Math.max(wideHeight, width * (ticket.height + 28) / (ticket.width + 8)));
     const travel = Math.round(Math.max(260, Math.min(440, viewportHeight * .52)));
-    geometry = { top, travel, width, initialWidth, initialHeight, finalHeight };
+    geometry = { top, travel, width, initialWidth, initialHeight, wideWidth, wideHeight, finalHeight };
     tour.style.setProperty('--dz-image-width', `${width}px`);
     tour.style.setProperty('--dz-stage-height', `${finalHeight}px`);
     tour.style.setProperty('--dz-travel', `${travel}px`);
