@@ -38,36 +38,35 @@
     if (!geometry) return;
     const { headerHeight, approach, travel, width, height, dx, dy, glass, paperWidth, split } = geometry;
     const distance = headerHeight - sequence.getBoundingClientRect().top;
-    // El giro y la venta dependen del mismo scroll que el zoom.
-    // Una breve zona frontal separa el giro del avance de la cámara.
+    // La cámara arranca mientras el teléfono aún gira. Una sola posición
+    // de scroll determina también la vuelta, sin temporizadores ni inercia.
     const progress = Math.max(0, distance / approach);
-    phone.style.setProperty('--turn', smoothStep(progress / .40));
-    phone.style.setProperty('--sale', smoothStep((progress - .13) / .21));
-    const phase = Math.max(0, (progress - .44) / .56);
-    const copy = 1 - smoothStep(phase / .32);
-    const move = smoothStep(phase / .52);
-    const zoomProgress = smoothStep(phase / .90);
-    const handoff = smoothStep((phase - .52) / .12);
+    phone.style.setProperty('--turn', smoothStep(progress / .45));
+    phone.style.setProperty('--sale', smoothStep((progress - .12) / .23));
+    const zoomProgress = smoothStep((progress - .16) / .80);
+    const copy = 1 - smoothStep((progress - .28) / .26);
+    const move = smoothStep((progress - .26) / .42);
+    const handoff = smoothStep((progress - .54) / .08);
     const settle = smoothStep((distance - approach) / travel);
     const style = sequence.style;
     // Una única escala para ambos ejes. La cámara apunta al centro del papel.
     // En el primer plano conservamos el encabezado hasta el total. Al
     // abrir la caja recuperamos el pie del papel y el ancho del panel.
-    const crop = split ? smoothStep((phase - .68) / .22) : 0;
-    const detailHeight = paper.height - 96 * crop;
+    const crop = split ? smoothStep((progress - .66) / .26) : 0;
+    const detailHeight = split ? paper.height - 96 : paper.height;
     const detailWidth = Math.min(width * (split ? .62 : .96),
       (height - (split ? 72 : 110)) * paper.width / detailHeight);
-    const visibleHeight = paper.height - (paper.height - detailHeight) * (1 - settle);
+    const visibleHeight = paper.height - (paper.height - detailHeight) * crop * (1 - settle);
     const targetZoom = detailWidth / (glass * 432 / 512);
     const zoom = Math.pow(targetZoom, zoomProgress);
     const screenHeight = glass * zoom * 3.4 / 1.62;
     const offset = (390 + 216 * visibleHeight / paper.width) / 1075 - .5;
     // Mantenemos el cristal y el bisel hasta que entra el panel de cobro.
-    phone.style.setProperty('--clear-screen', smoothStep((phase - .64) / .04));
+    phone.style.setProperty('--clear-screen', smoothStep((progress - .62) / .04));
     style.setProperty('--phone-transform', `translate3d(${dx * move}px,${(dy - offset * screenHeight) * move}px,0)`);
     phone.style.setProperty('--camera-zoom', 1 + .17 * zoomProgress);
     phone.style.setProperty('--phone-zoom', zoom);
-    phone.style.setProperty('--approach', smoothStep(phase / .26));
+    phone.style.setProperty('--approach', 1 - copy);
     style.setProperty('--copy-opacity', copy);
     style.setProperty('--copy-shift', -36 * (1 - copy) + 'px');
     style.setProperty('--phone-opacity', split ? 1 - smoothStep(settle / .65) : 1);
@@ -82,8 +81,10 @@
     // El panel entra con un desplazamiento corto aunque el scroll recorra
     // toda la distancia de la transición.
     demo.style.setProperty('--panel-shift', Math.min(0, distance - approach - travel) + 35 * (1 - settle) + 'px');
-    const x = width / 2 + (split ? Math.min(width * .239, 322) * settle : 0);
-    const y = height / 2;
+    // Mientras termina el desplazamiento, el papel sigue el centro
+    // proyectado de la textura, incluso durante el fundido.
+    const x = width / 2 - dx * (1 - move) + (split ? Math.min(width * .239, 322) * settle : 0);
+    const y = height / 2 - (dy - offset * screenHeight) * (1 - move);
     style.setProperty('--paper-width', liveWidth + 'px');
     style.setProperty('--paper-x', x + 'px');
     style.setProperty('--paper-y', y + 'px');

@@ -2077,6 +2077,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 
     /* ---------- estado y movimiento ---------- */
     var secuencia = escena.closest('.dz-sequence');
+    var tiempoGiro = 0;
     function actualizar() {
       var sp = Number(escena.style.getPropertyValue('--approach'));
       var giro = Number(escena.style.getPropertyValue('--turn'));
@@ -2085,7 +2086,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       borde.position.set(-1.22, 2.15 - 4.3 * giro, 0.56);
       borde.intensity = 1.1 + 5 * Math.sin(Math.PI * giro);
       tel.position.y = -0.12 * (1 - giro);
-      tel.rotation.set(.06 * (1 - giro), -(movil ? .58 : .72) * (1 - giro), -.085 * (1 - giro));
+      // El vaivén se extingue al quedar de frente y vuelve al retroceder.
+      var perfil = 1 - giro;
+      var balanceo = (1 - Math.cos(tiempoGiro * 1.06)) * (movil ? .20 : .25);
+      tel.rotation.set(.06 * perfil, (balanceo - (movil ? .58 : .72)) * perfil, -.085 * perfil);
       tel.scale.setScalar(.96 + .04 * giro);
       telSombra.position.set(.25,tel.position.y - .35,-.9);
       telSombra.scale.set(3.4,5.2,1);
@@ -2098,16 +2102,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     /* ---------- bucle: el ticker de GSAP, solo con la escena a la vista ---------- */
     var activo = false, visible = true, lentos = 0, cuadros = 0, bajo = false;
     function cuadro(tiempo, delta) {
-      if (!escena.hasAttribute('data-render')) return;
+      var girando = secuencia.hasAttribute('data-motion') && Number(escena.style.getPropertyValue('--turn')) < 1;
+      if (!girando && !escena.hasAttribute('data-render')) return;
       escena.removeAttribute('data-render');
       if (secuencia.hasAttribute('data-motion') && secuencia.style.getPropertyValue('--phone-opacity') === '0') return;
-      var dt = Math.min(0.05, delta / 1000);
+      if (girando) tiempoGiro += Math.min(0.05, delta / 1000);
       if (!bajo) {
         if (delta > 34) lentos++;
         if (cuadros > 90 && lentos > 40) { bajo = true; renderer.setPixelRatio(1); medir(); }
       }
       cuadros++;
-      actualizar(dt); pintar();
+      actualizar(); pintar();
     }
     var preparado = false;
     escuchar(escena, 'dz-paint', function () { escena.setAttribute('data-render',''); });
