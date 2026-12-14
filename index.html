@@ -1985,6 +1985,27 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     var tel = new THREE.Group(); scene.add(tel); var telSombra = sombra();
     var telCuerpo = new THREE.Mesh(new RBox(2.15, 3.95, 0.62, SEG, 0.27), vinilo(0x0F2537, { roughness: 0.3 }));
     telCuerpo.castShadow = true; tel.add(telCuerpo);
+    // La vuelta completa también deja a la vista la tapa trasera.
+    var tapa = new THREE.Group();
+    tapa.rotation.y = Math.PI;
+    tapa.position.z = -.31;
+    tel.add(tapa);
+    var marcaTx = new THREE.TextureLoader().load('logo/marca-512.png');
+    marcaTx.colorSpace = THREE.SRGBColorSpace;
+    var insignia = new THREE.Mesh(new THREE.PlaneGeometry(.52, .52),
+      new THREE.MeshBasicMaterial({map: marcaTx, transparent: true, toneMapped: false}));
+    insignia.position.z = .003;
+    tapa.add(insignia);
+    var aro = new THREE.Mesh(new THREE.CylinderGeometry(.205, .215, .06, 40),
+      vinilo(0x526477, {metalness: .86, roughness: .23}));
+    aro.rotation.x = Math.PI / 2;
+    aro.position.set(-.64, 1.51, .03);
+    tapa.add(aro);
+    var lente = new THREE.Mesh(new THREE.SphereGeometry(.169, 32, 16),
+      vinilo(0x051221, {roughness: .12}));
+    lente.scale.z = .17;
+    lente.position.set(-.64, 1.51, .06);
+    tapa.add(lente);
     // Reflejo cálido localizado en el bisel, en coordenadas del dispositivo.
     var borde = new THREE.PointLight(0xffe1a6, 0, 1.9, 2);
     tel.add(borde);
@@ -2077,7 +2098,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 
     /* ---------- estado y movimiento ---------- */
     var secuencia = escena.closest('.dz-sequence');
-    var tiempoGiro = 0;
+    var vuelta = 2 * Math.PI;
+    var anguloLibre = movil ? -.58 : -.72;
     function actualizar() {
       var sp = Number(escena.style.getPropertyValue('--approach'));
       var giro = Number(escena.style.getPropertyValue('--turn'));
@@ -2086,10 +2108,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       borde.position.set(-1.22, 2.15 - 4.3 * giro, 0.56);
       borde.intensity = 1.1 + 5 * Math.sin(Math.PI * giro);
       tel.position.y = -0.12 * (1 - giro);
-      // El vaivén se extingue al quedar de frente y vuelve al retroceder.
+      // Al salir del inicio congelamos el ángulo de partida. Al volver,
+      // la rotación se reanuda en ese mismo punto sin saltos de orientación.
       var perfil = 1 - giro;
-      var balanceo = (1 - Math.cos(tiempoGiro * 1.06)) * (movil ? .20 : .25);
-      tel.rotation.set(.06 * perfil, (balanceo - (movil ? .58 : .72)) * perfil, -.085 * perfil);
+      tel.rotation.set(.06 * perfil, anguloLibre * perfil, -.085 * perfil);
       tel.scale.setScalar(.96 + .04 * giro);
       telSombra.position.set(.25,tel.position.y - .35,-.9);
       telSombra.scale.set(3.4,5.2,1);
@@ -2102,11 +2124,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     /* ---------- bucle: el ticker de GSAP, solo con la escena a la vista ---------- */
     var activo = false, visible = true, lentos = 0, cuadros = 0, bajo = false;
     function cuadro(tiempo, delta) {
-      var girando = secuencia.hasAttribute('data-motion') && Number(escena.style.getPropertyValue('--turn')) < 1;
+      var girando = secuencia.hasAttribute('data-motion') && Number(escena.style.getPropertyValue('--turn')) === 0;
       if (!girando && !escena.hasAttribute('data-render')) return;
       escena.removeAttribute('data-render');
       if (secuencia.hasAttribute('data-motion') && secuencia.style.getPropertyValue('--phone-opacity') === '0') return;
-      if (girando) tiempoGiro += Math.min(0.05, delta / 1000);
+      if (girando) {
+        // Una vuelta cada ocho segundos. El intervalo [-π, π] garantiza
+        // el camino más corto hasta el frontal desde cualquier orientación.
+        anguloLibre += vuelta * Math.min(delta, 100) / 8000;
+        if (anguloLibre > Math.PI) anguloLibre -= vuelta;
+      }
       if (!bajo) {
         if (delta > 34) lentos++;
         if (cuadros > 90 && lentos > 40) { bajo = true; renderer.setPixelRatio(1); medir(); }
