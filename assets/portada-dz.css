@@ -1,3 +1,4 @@
+.dz-transition-skip[hidden] { display: none; }
 @font-face {
   font-family: "Schibsted Grotesk";
   font-style: normal;
@@ -129,17 +130,64 @@ html:has(#demo-dz:target) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .dz-tour[data-motion] {
-    min-height: calc(var(--dz-stage-height) + var(--dz-controls-height) + var(--dz-travel));
-  }
-
-  .dz-tour[data-motion] .dz-sticky {
+  .dz-sequence[data-motion] { min-height: calc(100svh - var(--header-height) + var(--dz-travel)); }
+  .dz-sequence[data-motion] .dz-stage {
     position: sticky;
-    top: var(--dz-top);
-    min-height: calc(var(--dz-stage-height) + var(--dz-controls-height));
+    top: var(--header-height);
+    min-height: calc(100svh - var(--header-height));
+    isolation: isolate;
+    overflow: clip;
+    background: var(--cielo);
   }
-
+  .dz-transition-skip:not([hidden]) {
+    position: absolute;
+    z-index: 3;
+    bottom: 12px;
+    right: 4.5vw;
+    padding: 0 16px;
+    font-size: .85rem;
+    background: var(--marca-hondo);
+    color: white;
+    border-radius: 24px;
+  }
+  .dz-sequence[data-motion] #arriba {
+    position: absolute;
+    inset: 0 0 auto;
+    opacity: var(--phone-opacity);
+  }
+  .dz-sequence[data-motion] .hero-txt > * {
+    opacity: var(--copy-opacity);
+    translate: 0 var(--copy-shift);
+  }
+  .dz-sequence[data-motion] #escena {
+    transform: var(--phone-transform);
+  }
+  .dz-sequence[data-motion] .cine .app-nombre { opacity: var(--copy-opacity); }
+  .dz-sequence[data-motion] #escena:not(.cine) .app { filter: opacity(var(--copy-opacity)); }
+  .dz-sequence[data-motion] .dz-portada {
+    position: relative;
+    z-index: 1;
+    padding-block: 12px 8px;
+    min-height: calc(100svh - var(--header-height));
+    display: grid;
+    align-items: center;
+    background: rgba(250,246,237,var(--paper-opacity));
+    pointer-events: none;
+  }
+  .dz-sequence[data-motion] .dz-intro { display: none; }
+  .dz-tour[data-motion] { margin-top: 0; }
+  .dz-tour[data-motion] .dz-sticky {
+    min-height: calc(var(--dz-stage-height) + var(--dz-controls-height));
+    display: grid;
+    align-content: center;
+  }
+  .dz-tour[data-motion] :is(.dz-scene-head,figcaption) {
+    opacity: var(--controls-opacity);
+    pointer-events: auto;
+  }
   .dz-tour[data-motion] .dz-window {
+    transform: var(--screen-transform);
+    clip-path: var(--screen-clip);
     position: relative;
     width: var(--dz-frame-width);
     height: var(--dz-frame-height);

@@ -1,5 +1,9 @@
 (() => {
   const tour = document.querySelector('#recorrido-dz');
+  const sequence = tour.closest('.dz-sequence');
+  const skip = sequence.querySelector('.dz-transition-skip');
+  const hero = sequence.querySelector('#arriba');
+  const phone = hero.querySelector('#escena');
   const image = tour.querySelector('.dz-window img');
   const toolbar = tour.querySelector('.dz-scene-head');
   const caption = tour.querySelector('figcaption');
@@ -30,9 +34,36 @@
   function draw() {
     frame = 0;
     if (!geometry) return;
-    const { top, travel, width, initialWidth, initialHeight, finalHeight } = geometry;
-    const progress = (top - tour.getBoundingClientRect().top) / travel;
-    const eased = smoothStep(progress);
+    const { headerHeight, approach, travel, width, initialWidth, initialHeight, finalHeight, dx, dy, aperture } = geometry;
+    const distance = headerHeight - sequence.getBoundingClientRect().top;
+    const phase = distance / approach;
+    const move = smoothStep(phase / .78);
+    const reveal = smoothStep((phase - .35) / .22);
+    const expand = smoothStep((phase - .52) / .48);
+    const copy = 1 - smoothStep(phase / .37);
+    const phoneOpacity = 1 - smoothStep((phase - .61) / .27);
+    const controls = smoothStep((phase - .79) / .19);
+    const zoom = 1 + 1.05 * smoothStep(phase / .92);
+    const style = sequence.style;
+    style.setProperty('--copy-opacity', copy);
+    style.setProperty('--copy-shift', -36 * (1 - copy) + 'px');
+    style.setProperty('--phone-opacity', phoneOpacity);
+    style.setProperty('--phone-transform', 'translate3d(' + dx * move + 'px,' + dy * move + 'px,0) scale(' + zoom + ')');
+    phone.style.setProperty('--approach', smoothStep(phase / .48));
+    style.setProperty('--paper-opacity', 1 - phoneOpacity);
+    style.setProperty('--controls-opacity', controls);
+    // La abertura sigue el centro del teléfono hasta coincidir con el visor.
+    const remaining = 1 - expand;
+    const scaleIn = Math.min(1, aperture * zoom * 1.85 / initialHeight);
+    const screenScale = scaleIn + (1 - scaleIn) * expand;
+    const inset = Math.max(0, (initialWidth - aperture * zoom / screenScale) / 2) * remaining;
+    const vertical = (1 - reveal) * 50;
+    style.setProperty('--screen-clip', remaining ? `inset(${vertical}% ${inset}px round ${18 * remaining}px)` : 'none');
+    style.setProperty('--screen-transform', remaining ? 'translate3d(' + dx * (move - 1) + 'px,' + dy * (move - 1) + 'px,0) scale(' + screenScale + ')' : 'none');
+    hero.inert = copy < .25;
+    tour.inert = controls < .25;
+    skip.hidden = copy >= .25 || controls >= .25;
+    const eased = smoothStep((distance - geometry.ticketStart) / travel);
     const frameWidth = initialWidth + (width - initialWidth) * eased;
     const height = initialHeight + (finalHeight - initialHeight) * eased;
     const base = width / imageWidth;
@@ -58,10 +89,10 @@
 
   function measure() {
     const top = Math.ceil(header.getBoundingClientRect().height) + 12;
-    document.documentElement.style.setProperty('--dz-top', `${top}px`);
+    const headerHeight = top - 12;
     const width = tour.clientWidth;
     const viewportHeight = window.innerHeight;
-    // On desktop both controls share a single row below the screenshot.
+    // En escritorio los controles comparten fila debajo de la captura.
     const controlsHeight = desktop.matches
       ? Math.max(toolbar.offsetHeight, caption.offsetHeight)
       : toolbar.offsetHeight + caption.offsetHeight;
@@ -74,6 +105,10 @@
 
     if (reducedMotion.matches || pause.getAttribute('aria-pressed') === 'true' || available < 240) {
       geometry = null;
+      sequence.removeAttribute('data-motion');
+      phone.style.removeProperty('--approach');
+      hero.inert = tour.inert = false;
+      skip.hidden = true;
       tour.removeAttribute('data-motion');
       staticTicket.hidden = false;
       return;
@@ -81,13 +116,22 @@
 
     const finalHeight = Math.min(available, width * focus.height / focus.width);
     const travel = Math.round(Math.max(235, Math.min(398, viewportHeight * .47)));
-    geometry = { top, travel, width, initialWidth, initialHeight, finalHeight };
+    const approach = Math.round(Math.min(830, Math.max(395, viewportHeight * .88)));
+    const ticketStart = Math.round(approach * 1.09);
+    sequence.style.setProperty('--header-height', headerHeight + 'px');
+    sequence.style.setProperty('--dz-travel', (ticketStart + travel) + 'px');
+    sequence.setAttribute('data-motion', '');
     staticTicket.hidden = true;
     tour.style.setProperty('--dz-image-width', `${width}px`);
     tour.style.setProperty('--dz-stage-height', `${finalHeight}px`);
     tour.style.setProperty('--dz-controls-height', `${controlsHeight}px`);
-    tour.style.setProperty('--dz-travel', `${travel}px`);
+
     tour.setAttribute('data-motion', '');
+    const dx = hero.clientWidth / 2 - phone.offsetLeft - phone.offsetWidth / 2;
+    const centerY = tour.offsetTop + (desktop.matches ? 0 : toolbar.offsetHeight) + finalHeight / 2;
+    const dy = centerY - phone.offsetTop - phone.offsetHeight / 2;
+    const aperture = Math.min(phone.clientHeight * .245, initialWidth * .27);
+    geometry = { headerHeight, approach, ticketStart, travel, width, initialWidth, initialHeight, finalHeight, dx, dy, aperture };
     cancelAnimationFrame(frame);
     draw();
   }
@@ -95,11 +139,26 @@
   window.addEventListener('scroll', queueDraw, { passive: true });
   window.addEventListener('resize', measure);
   window.addEventListener('pageshow', measure);
-  new MutationObserver(measure).observe(pause, { attributeFilter: ['aria-pressed'] });
+  // Al alternar desde DZ, conservar la caja visible aunque cambie la altura
+  // del recorrido entre el modo fijo y el documento sin animación.
+  let fromBox = false;
+  toolbar.querySelector('#pausa-dz').addEventListener('click', () => { fromBox = true; });
+  new MutationObserver(() => {
+    const atBox = fromBox;
+    fromBox = false;
+    measure();
+    if (!atBox) return;
+    const offset = geometry
+      ? sequence.getBoundingClientRect().top - geometry.headerHeight + geometry.approach
+      : tour.getBoundingClientRect().top - header.offsetHeight - 12;
+    window.scrollBy({ top: offset, behavior: 'instant' });
+    draw();
+  }).observe(pause, { attributeFilter: ['aria-pressed'] });
   reducedMotion.addEventListener('change', measure);
   const observer = new ResizeObserver(measure);
   observer.observe(header);
-  observer.observe(document.querySelector('.dz-intro'));
+  observer.observe(phone);
+  observer.observe(hero);
   observer.observe(toolbar);
   observer.observe(caption);
   measure();
