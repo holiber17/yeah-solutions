@@ -137,7 +137,7 @@ html:has(#demo-dz:target) {
     min-height: calc(100svh - var(--header-height));
     isolation: isolate;
     overflow: clip;
-    background: var(--cielo);
+    background: linear-gradient(rgba(250,246,237,var(--paper-opacity)),rgba(250,246,237,var(--paper-opacity))), var(--cielo);
   }
   .dz-transition-skip:not([hidden]) {
     position: absolute;
@@ -155,6 +155,7 @@ html:has(#demo-dz:target) {
     inset: 0 0 auto;
     opacity: var(--phone-opacity);
   }
+  .dz-sequence[data-motion] .hero::before { opacity: calc(1 - var(--paper-opacity)); }
   .dz-sequence[data-motion] .hero-txt > * {
     opacity: var(--copy-opacity);
     translate: 0 var(--copy-shift);
@@ -174,7 +175,7 @@ html:has(#demo-dz:target) {
     min-height: calc(100svh - var(--header-height));
     display: grid;
     align-items: center;
-    background: rgba(250,246,237,var(--paper-opacity));
+    background: transparent;
     pointer-events: none;
   }
   .dz-sequence[data-motion] .dz-intro { display: none; }
@@ -189,12 +190,15 @@ html:has(#demo-dz:target) {
     pointer-events: auto;
   }
   .dz-tour[data-motion] .dz-window {
+    opacity: var(--screen-opacity);
     transform: var(--screen-transform);
     clip-path: var(--screen-clip);
     position: relative;
     width: var(--dz-frame-width);
     height: var(--dz-frame-height);
   }
+
+  .dz-sequence:has(.dz-texture) .dz-tour[data-motion] .dz-window { transform: none; clip-path: none; }
 
   .dz-tour[data-motion] .dz-window img {
     position: absolute;

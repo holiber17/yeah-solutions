@@ -2189,6 +2189,65 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       map: pTx, transparent: true, roughness: 0.22, metalness: 0, emissive: 0xffffff, emissiveMap: pTx, emissiveIntensity: 0.42, envMapIntensity: 0.6
     }));
     pantalla.position.z = 0.312; tel.add(pantalla);
+    // La foto comparte la geometría y las esquinas del cristal. La lectura
+    // después del mapeo tonal conserva el color original de la captura sRGB.
+    var fotoDZ = document.querySelector('.dz-window img');
+    var texturaDZ = new THREE.Texture(fotoDZ);
+    var aspectoDZ = 1;
+    var radioDZ = 0;
+    var marcoDZ = { value: new THREE.Vector3() };
+    var mezclaDZ = { value: 0 }, recorteDZ = { value: new THREE.Vector2(1, 1) };
+    function activarDZ() {
+      if (!renderer || !fotoDZ.naturalWidth) return;
+      aspectoDZ = fotoDZ.naturalWidth / fotoDZ.naturalHeight;
+      texturaDZ.needsUpdate = true;
+      if (escena.classList.contains('cine')) escena.classList.add('dz-texture');
+    }
+    if (fotoDZ.complete) activarDZ();
+    else escuchar(fotoDZ, 'load', activarDZ, { once: true });
+    pantalla.material.onBeforeCompile = function (shader) {
+      shader.uniforms.fotoDZ = { value: texturaDZ };
+      shader.uniforms.mezclaDZ = mezclaDZ;
+      shader.uniforms.recorteDZ = recorteDZ;
+      shader.uniforms.marcoDZ = marcoDZ;
+      shader.fragmentShader = 'uniform sampler2D fotoDZ; uniform float mezclaDZ; uniform vec2 recorteDZ; uniform vec3 marcoDZ;\n' +
+        shader.fragmentShader.replace('#include <colorspace_fragment>', `
+          #include <colorspace_fragment>
+          vec2 uvDZ = (vMapUv - 0.5) * recorteDZ + 0.5;
+          // La interfaz inicial se despeja hacia el blanco del papel antes
+          // de revelar las líneas del ticket, sin dos textos superpuestos.
+          float paso = mezclaDZ * 1.24 - vMapUv.y * 0.24;
+          vec3 papel = vec3(0.974, 0.975, 0.97);
+          vec3 fondo = mix(gl_FragColor.rgb, papel, smoothstep(0.0, 0.45, paso));
+          gl_FragColor.rgb = mix(fondo, texture2D(fotoDZ, uvDZ).rgb, smoothstep(0.36, 1.0, paso));
+          // Radio en píxeles para que el cristal no se estire en horizontal.
+          vec2 q = (abs(vMapUv - 0.5) - 0.5) * marcoDZ.xy + marcoDZ.z;
+          float maskDZ = 1.0 - smoothstep(-1.0, 0.0, length(max(q, 0.0)) - marcoDZ.z);
+          gl_FragColor.a = mix(gl_FragColor.a, maskDZ, mezclaDZ);
+        `);
+    }
+    function abrirPantalla() {
+      var abrir = Number(escena.style.getPropertyValue('--dz-expand'));
+      var mostrar = Number(escena.style.getPropertyValue('--dz-reveal'));
+      var zoom = Number(escena.style.getPropertyValue('--phone-zoom')) || 1;
+      var ancho = Number(escena.style.getPropertyValue('--dz-output-width'));
+      var alto = Number(escena.style.getPropertyValue('--dz-output-height'));
+      var px = H * zoom / (2 * tanF * (hh / tanF - pantalla.position.z));
+      if (!ancho || !alto) return;
+      var w = 1.62 + (ancho / px - 1.62) * abrir;
+      var h = 3.4 + (alto / px - 3.4) * abrir;
+      pantalla.scale.set(w / 1.62, h / 3.4, 1);
+      // El bisel se abre con el cristal y se afina hacia el marco de la caja.
+      var margen = 1 - abrir;
+      telCuerpo.scale.set((w + .53 * margen) / 2.15, (h + .55 * margen) / 3.95, 1);
+      mezclaDZ.value = mostrar;
+      marcoDZ.value.set(w * px, h * px, (1 - abrir) * .20 * px + abrir * radioDZ);
+      var proporcion = w / h / aspectoDZ;
+      recorteDZ.value.set(Math.min(1, proporcion), Math.min(1, 1 / proporcion));
+      yG.scale.setScalar(Math.max(.001, 1 - mostrar * 2));
+      yG.visible = mostrar < .5;
+      telSombra.material.opacity *= 1 - abrir;
+    }
     /* si la fuente llega después, la pantalla se vuelve a dibujar con ella */
     function redibujar() { pTx.image = pantallaCanvas(); pTx.needsUpdate = true; if (!activo) pintar(); }
     if (document.fonts) { escuchar(document.fonts, 'loadingdone', redibujar); document.fonts.load('800 54px "Schibsted Grotesk"').then(function () { if (renderer) redibujar(); }, function () {}); }
@@ -2274,6 +2333,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     /* ---------- medidas: el teléfono ocupa ~70 % del alto; las apps, sus sitios de siempre ---------- */
     var W = 1, H = 1, hh = 3, hw = 3, tanF = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     function medir() {
+      radioDZ = parseFloat(getComputedStyle(fotoDZ.parentElement).borderTopLeftRadius);
       movil = matchMedia('(max-width: 860px)').matches;
       W = cv.clientWidth; H = cv.clientHeight; var He = escena.clientHeight || H;
       renderer.setSize(W, H, false);
@@ -2326,6 +2386,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       // La marca queda en reposo hasta que se pulsa el teléfono.
       yG.position.set(Y0.x, Y0.y + 0.025 + golpeT.salto, Y0.z);
       yG.rotation.y = golpeT.giro;
+      abrirPantalla();
 
       apps.forEach(function (a) {
         var b = a.base, f = a.d.fase, h = a.hover.v, dx = Math.sign(b.x) || 1, dy = Math.sign(b.y) || 1;
@@ -2445,6 +2506,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       if (!renderer || preparado) return;
       preparado = true;
       if (alEstar) alEstar();
+      if (fotoDZ.naturalWidth) escena.classList.add('dz-texture');
       actualizar(0); pintar();
       cv.style.opacity = '1';
       var entrada = gsap.timeline()
@@ -2469,6 +2531,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
           if (o.geometry) o.geometry.dispose();
           if (o.material) [].concat(o.material).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
         });
+        texturaDZ.dispose(); escena.classList.remove('dz-texture');
         sombraTx.dispose(); pTx.dispose(); env.dispose(); pmrem.dispose();
         renderer.dispose(); renderer.forceContextLoss(); cv.remove(); renderer = null;
         escena.classList.remove('cine'); escena.style.cursor = '';

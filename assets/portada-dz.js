@@ -37,33 +37,39 @@
     const { headerHeight, approach, travel, width, initialWidth, initialHeight, finalHeight, dx, dy, aperture } = geometry;
     const distance = headerHeight - sequence.getBoundingClientRect().top;
     const phase = distance / approach;
-    const move = smoothStep(phase / .78);
-    const reveal = smoothStep((phase - .38) / .18);
-    const expand = smoothStep((phase - .54) / .46);
-    const copy = 1 - smoothStep(phase / .37);
-    const phoneOpacity = 1 - smoothStep((phase - .61) / .27);
-    const controls = smoothStep((phase - .79) / .19);
-    // Limitar la cámara al área útil del canvas y continuar con el marco.
-    const zoom = 1 + (geometry.mobile ? 1.24 : .94) * smoothStep(phase / .93);
-    const cameraZoom = 1 + (geometry.mobile ? .53 : .42) * smoothStep(phase / .68);
+    const move = smoothStep(phase / .62);
+    const reveal = smoothStep((phase - .39) / .23);
+    const expand = smoothStep((phase - .51) / .41);
+    const copy = 1 - smoothStep(phase / .34);
+    const controls = smoothStep((phase - .88) / .12);
+    const handoff = smoothStep((phase - .92) / .07);
+    const zoom = 1 + (geometry.mobile ? 1.88 : 1.62) * smoothStep(phase / .82);
+    const cameraZoom = 1 + (geometry.mobile ? .58 : .46) * smoothStep(phase / .64);
     const style = sequence.style;
     style.setProperty('--copy-opacity', copy);
     style.setProperty('--copy-shift', -36 * (1 - copy) + 'px');
-    style.setProperty('--phone-opacity', phoneOpacity);
     style.setProperty('--phone-transform', `translate3d(${dx * move}px,${dy * move}px,0)`);
     phone.style.setProperty('--camera-zoom', cameraZoom);
     phone.style.setProperty('--phone-zoom', zoom);
-    phone.style.setProperty('--approach', smoothStep(phase / .48));
-    style.setProperty('--paper-opacity', 1 - phoneOpacity);
+    phone.style.setProperty('--approach', smoothStep(phase / .4));
     style.setProperty('--controls-opacity', controls);
-    // La abertura sigue el centro del teléfono hasta coincidir con el visor.
-    const remaining = 1 - expand;
-    const scaleIn = Math.min(1, aperture * zoom * 1.85 / initialHeight);
-    const screenScale = scaleIn + (1 - scaleIn) * expand;
-    const inset = Math.max(0, (initialWidth - aperture * zoom / screenScale) / 2) * remaining;
-    const vertical = (1 - reveal) * 50;
-    style.setProperty('--screen-clip', remaining ? `inset(${vertical}% ${inset}px round ${18 * remaining}px)` : 'none');
-    style.setProperty('--screen-transform', remaining ? 'translate3d(' + dx * (move - 1) + 'px,' + dy * (move - 1) + 'px,0) scale(' + screenScale + ')' : 'none');
+    // La proyección y la vista DOM comparten centro y tamaño al entregar el plano.
+    const inScene = phone.classList.contains('dz-texture');
+    const exit = inScene ? smoothStep((phase - .99) / .04) : smoothStep((phase - .55) / .26);
+    style.setProperty('--phone-opacity', 1 - exit);
+    style.setProperty('--paper-opacity', smoothStep((phase - .38) / .54));
+    style.setProperty('--screen-opacity', inScene ? handoff : reveal);
+    phone.style.setProperty('--dz-reveal', reveal);
+    phone.style.setProperty('--dz-expand', expand);
+    if (!inScene) {
+      // Sin WebGL, abrir la misma foto a partir de la pantalla del teléfono plano.
+      const remaining = 1 - expand;
+      const fit = Math.min(1, aperture * zoom * 1.9 / initialHeight);
+      const screenScale = fit + (1 - fit) * expand;
+      const inset = Math.max(0, initialWidth - aperture * zoom / screenScale) * remaining / 2;
+      style.setProperty('--screen-clip', `inset(0 ${inset}px round ${18 * remaining}px)`);
+      style.setProperty('--screen-transform', `translate3d(${dx * (move - 1)}px,${dy * (move - 1)}px,0) scale(${screenScale})`);
+    }
     hero.inert = copy < .25;
     tour.inert = controls < .25;
     skip.hidden = copy >= .25 || controls >= .25;
@@ -110,6 +116,8 @@
       geometry = null;
       sequence.removeAttribute('data-motion');
       phone.style.removeProperty('--approach');
+      phone.style.removeProperty('--dz-reveal');
+      phone.style.removeProperty('--dz-expand');
       phone.style.removeProperty('--camera-zoom');
       phone.style.removeProperty('--phone-zoom');
       hero.inert = tour.inert = false;
@@ -121,7 +129,7 @@
 
     const finalHeight = Math.min(available, width * focus.height / focus.width);
     const travel = Math.round(Math.max(280, Math.min(510, viewportHeight * .56)));
-    const approach = Math.round(Math.min(830, Math.max(395, viewportHeight * .88)));
+    const approach = Math.round(Math.min(980, Math.max(465, viewportHeight * 1.04)));
     const ticketStart = Math.round(approach * 1.09);
     sequence.style.setProperty('--header-height', headerHeight + 'px');
     sequence.style.setProperty('--dz-travel', (ticketStart + travel) + 'px');
@@ -132,11 +140,13 @@
     tour.style.setProperty('--dz-controls-height', `${controlsHeight}px`);
 
     tour.setAttribute('data-motion', '');
+    phone.style.setProperty('--dz-output-width', initialWidth);
+    phone.style.setProperty('--dz-output-height', initialHeight);
     const dx = hero.clientWidth / 2 - phone.offsetLeft - phone.offsetWidth / 2;
     const centerY = tour.offsetTop + (desktop.matches ? 0 : toolbar.offsetHeight) + finalHeight / 2;
     const dy = centerY - phone.offsetTop - phone.offsetHeight / 2;
     const mobile = matchMedia('(max-width: 860px)').matches;
-    const aperture = Math.min(phone.clientHeight * (mobile ? .26 : .29), initialWidth * .29);
+    const aperture = phone.querySelector(".telefono").offsetWidth * .65 || phone.clientHeight * .25;
     geometry = { mobile, headerHeight, approach, ticketStart, travel, width, initialWidth, initialHeight, finalHeight, dx, dy, aperture };
     cancelAnimationFrame(frame);
     draw();
@@ -149,6 +159,7 @@
   // del recorrido entre el modo fijo y el documento sin animación.
   let fromBox = false;
   toolbar.querySelector('#pausa-dz').addEventListener('click', () => { fromBox = true; });
+  new MutationObserver(queueDraw).observe(phone, { attributeFilter: ['class'] });
   new MutationObserver(() => {
     const atBox = fromBox;
     fromBox = false;
