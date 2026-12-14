@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/portada-dz.css">
+<script src="assets/portada-dz.js" defer></script>
 <title>Yeah-solutions, Caracas | Sitios, tiendas y sistemas a medida</title>
 <link rel="icon" href="logo/marca.svg" type="image/svg+xml">
 <link rel="icon" href="logo/marca-512.png" type="image/png" sizes="512x512">
@@ -24,13 +26,11 @@
 <meta property="og:locale" content="es_LA">
 <meta property="og:site_name" content="Yeah-solutions">
 <meta property="og:title" content="Yeah-solutions | Sitios, tiendas y sistemas que dan gusto tocar">
-<meta property="og:description" content="Estudio web en Caracas para negocios de Venezuela y Argentina. Toca las apps que ya están en uso y pide tu presupuesto.">
+<meta property="og:description" content="Estudio web en Caracas para negocios de Venezuela y Argentina. Conoce el punto de venta de DZ y prueba una venta de muestra.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EDF3F8">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<script>(function(){try{var m=matchMedia,r=m("(prefers-reduced-motion: reduce)").matches,mem=navigator.deviceMemory||8,n=navigator.hardwareConcurrency||8;var ok=!r&&HTMLScriptElement.supports&&HTMLScriptElement.supports("importmap")&&mem>2&&!(m("(pointer: coarse)").matches&&(n<6||mem<4));window.__cine3d=ok;var h=document.head,T="https://cdn.jsdelivr.net/npm/three@0.164.1/",G="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/";function l(rel,href,as){var e=document.createElement("link");e.rel=rel;e.href=href;if(as)e.as=as;if(rel==="modulepreload")e.crossOrigin="anonymous";h.appendChild(e);}if(ok){l("modulepreload",T+"build/three.module.js");l("modulepreload",T+"examples/jsm/geometries/RoundedBoxGeometry.js");l("modulepreload",T+"examples/jsm/environments/RoomEnvironment.js");}if(!r){l("preload",G+"gsap.min.js","script");l("preload",G+"ScrollTrigger.min.js","script");}}catch(e){}})();</script>
+<script>(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var base="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/";["gsap.min.js","ScrollTrigger.min.js"].forEach(function(name){var link=document.createElement("link");link.rel="preload";link.as="script";link.href=base+name;document.head.appendChild(link);});})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
@@ -192,27 +192,7 @@ input,textarea{caret-color:var(--marca)}
 .menu .inflado{min-height:46px;padding:0 20px;font-size:var(--t-sm)}
 .solo-movil{display:none}
 
-/* ===== Hero ===== */
-.hero{
-  position:relative;isolation:isolate;
-  display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:var(--s-4);
-  min-height:min(calc(100svh - 80px), 880px);
-  padding:0 var(--borde) 0;
-}
-.hero::before{ /* luz de estudio detrás del teléfono */
-  content:"";position:absolute;z-index:-1;inset:-120px 0 0 30%;
-  background:
-    radial-gradient(42% 46% at 58% 46%, #FFFFFF 0%, rgba(255,255,255,.7) 40%, rgba(255,255,255,0) 72%),
-    radial-gradient(30% 30% at 86% 18%, rgba(179,163,255,.22), rgba(179,163,255,0) 70%),
-    radial-gradient(28% 26% at 30% 80%, rgba(255,208,106,.26), rgba(255,208,106,0) 70%);
-  pointer-events:none;
-}
-.hero-txt{position:relative;z-index:2;max-width:36rem;padding-bottom:var(--s-4)}
-.hero h1{font-size:var(--t-3xl);font-weight:800;line-height:.98;letter-spacing:-.04em;text-wrap:balance}
-.hero .lead{margin-top:var(--s-4);font-size:clamp(1.0625rem, .98rem + .35vw, 1.25rem);line-height:1.55;color:var(--tinta-2);max-width:32em;text-wrap:pretty}
-.hero .lead strong{color:var(--tinta);font-weight:600}
 .acciones{display:flex;flex-wrap:wrap;gap:12px 14px;margin-top:var(--s-5)}
-.pista{margin-top:var(--s-4);font-size:var(--t-sm);color:var(--tinta-2);display:flex;align-items:center;gap:10px}
 .pausa{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:var(--s-2);padding:0 16px 0 12px;border:0;border-radius:var(--r-pill);cursor:pointer;
   background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(15,37,55,.1);color:var(--tinta-2);font-size:var(--t-sm);font-weight:600;transition:background-color .2s,color .2s}
 .pausa:hover{background:#fff;color:var(--tinta)}
@@ -221,42 +201,16 @@ input,textarea{caret-color:var(--marca)}
 .pausa[aria-pressed="true"]{background:var(--acento-claro);color:var(--marca-hondo);box-shadow:0 0 0 1.5px var(--marca)}
 .pausa[aria-pressed="true"] .ic-pausa{display:none}.pausa[aria-pressed="true"] .ic-play{display:block}
 .sin-pausa .pausa{display:none}
-.pista i{flex:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--acento) 55%,#E5A52C 100%);box-shadow:0 4px 8px -3px rgba(15,37,55,.5)}
 
-.escena{position:relative;height:min(78svh, 700px);min-height:520px;min-width:0;perspective:1300px;touch-action:pan-y pinch-zoom}
-.escena .piso{position:absolute;left:50%;bottom:7%;width:min(62%, 440px);aspect-ratio:4/1;transform:translateX(-50%);border-radius:50%;
-  background:radial-gradient(closest-side, rgba(15,37,55,.16), rgba(15,37,55,.06) 60%, rgba(15,37,55,0));pointer-events:none}
-.telefono{position:absolute;left:50%;top:50%;width:clamp(170px, 20.5vw, 288px);aspect-ratio:300/560;margin:0;transform:translate(-50%,-52%);transform-origin:50% 100%;will-change:transform;pointer-events:auto;cursor:pointer}
-html.js .telefono,html.js .app{opacity:0}
-/* Al tocar en el teléfono: sin recuadro azul de toque en ningún elemento (el foco de teclado sigue visible con :focus-visible) */
+/* El foco de teclado sigue visible con :focus-visible. */
 *,*::before,*::after{-webkit-tap-highlight-color:transparent}
 :focus:not(:focus-visible){outline:none}
 /* Objetos animados: además sin selección de texto/imagen ni menú de toque largo */
-.escena,.telefono,.app,.y-globo,.escenario,.toy{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.escena canvas,.escena img,.escenario canvas,.escenario img{-webkit-user-drag:none}
-html:not(.js) .telefono{border:12px solid #1D3B57;border-radius:22%/12%;background:#F2F6FA}
-.telefono .spr,.y-globo .spr,.app .spr,.toy .spr{display:block;width:100%;height:100%}
+.escenario,.toy{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.escenario canvas,.escenario img{-webkit-user-drag:none}
+.toy .spr{display:block;width:100%;height:100%}
 .sombra{position:absolute;border-radius:50%;pointer-events:none;will-change:transform,opacity;
   background:radial-gradient(closest-side, rgba(15,37,55,.34), rgba(15,37,55,.12) 55%, rgba(15,37,55,0))}
-.escena .sombra.tel{left:50%;top:50%;width:clamp(150px, 17vw, 250px);aspect-ratio:5/1}
-.y-globo{position:absolute;left:40.3%;top:25.1%;width:30%;aspect-ratio:110/120;transform-origin:50% 93%;will-change:transform;pointer-events:none}
-.app{position:absolute;left:50%;top:50%;width:clamp(74px, 8.4vw, 120px);display:grid;justify-items:center;gap:6px;text-decoration:none;will-change:transform;transform:translate(-50%,-50%);border-radius:28px}
-html:not(.js) .app[data-app="dientico"]{left:16%;top:25%}html:not(.js) .app[data-app="kondo"]{left:81%;top:19%}
-html:not(.js) .app[data-app="licoradar"]{left:15%;top:71%}html:not(.js) .app[data-app="licoapp"]{left:83%;top:67%}
-html:not(.js) .app-cuerpo{border-radius:30%;background:var(--celeste)}html:not(.js) .app[data-app="kondo"] .app-cuerpo{background:var(--lila)}
-html:not(.js) .app[data-app="licoradar"] .app-cuerpo{background:var(--coral)}html:not(.js) .app[data-app="licoapp"] .app-cuerpo{background:var(--manteca)}
-.app-cuerpo{display:block;width:100%;aspect-ratio:1}
-/* Hero 3D: el canvas pinta; los enlaces siguen encima, invisibles salvo su nombre */
-.escena canvas.cine-cv{position:absolute;left:-6%;top:-8%;width:112%;height:116%;z-index:0;pointer-events:none;opacity:0}
-.escena.cine .telefono,.escena.cine .sombra.tel,.escena.cine .piso,.escena.cine .tel-burbuja{display:none}
-.escena.cine .app{z-index:2;will-change:transform,opacity}
-.escena.cine .app-cuerpo{visibility:hidden}
-.escena.cine .app-nombre{transform:translateY(4px)}
-.tel-burbuja{position:absolute;z-index:3;left:50%;top:6%;opacity:0;transition:opacity .25s ease;transform:translateX(-50%)}
-.tel-burbuja.ver{opacity:1}
-.app-nombre{font-size:var(--t-xs);font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.88);box-shadow:0 4px 10px -6px rgba(15,37,55,.4);white-space:nowrap}
-.app:focus-visible{outline-offset:6px}
-
 /* ===== Secciones ===== */
 section{padding:var(--s-8) var(--borde) 0}
 .cab{max-width:1180px;margin:0 auto var(--s-6)}
@@ -457,8 +411,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* ===== Adaptación ===== */
 @media (min-width:861px) and (max-height:820px){
-  .hero h1{font-size:min(var(--t-3xl), 8.6svh)}
-  .hero .lead{margin-top:var(--s-3);font-size:clamp(1rem, .9rem + .3vw, 1.125rem)}
   .acciones{margin-top:var(--s-4)}
 }
 @media (max-width:1080px){
@@ -470,20 +422,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .menu ul{display:none}
   .solo-ancho{display:none}
   .solo-movil{display:inline}
-  .hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:var(--s-3);gap:0}
-  .hero-txt{display:contents}
-  .hero h1{order:1}
-  .acciones{order:2;margin-top:var(--s-4)}
-  .pista{order:3;margin-top:var(--s-3)}
-  .pausa{order:4;justify-self:start}
-  .escena{order:5}
-  .hero .lead{order:6;margin-top:var(--s-4)}
-  .lead-extra{display:none}
-  .hero::before{inset:30% 0 0 0}
-  .escena{height:clamp(340px, 92vw, 460px);min-height:0;margin-top:var(--s-2)}
-  .telefono{width:clamp(150px, 42vw, 230px)}
-  .escena .sombra.tel{width:clamp(130px, 36vw, 210px)}
-  .app{width:clamp(64px, 18vw, 96px)}
   .repisa{grid-template-columns:repeat(2,minmax(0,1fr));--estante:190px}
   .repisa::before{display:none}
   .servicio .pedestal{background:linear-gradient(transparent calc(100% - 16px), #fff calc(100% - 16px));border-radius:0 0 12px 12px;box-shadow:0 12px 18px -14px rgba(15,37,55,.35)}
@@ -504,7 +442,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .acciones > *{flex:1 1 auto}
 }
 @media (max-width:400px){
-  .marca img{width:156px}
+  .marca img{width:clamp(130px, 40vw, 156px)}
   .menu .inflado{padding:0 16px}
   .repisa{--estante:160px;gap:var(--s-5) var(--s-3)}
 }
@@ -537,31 +475,71 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 </header>
 
 <main id="contenido">
-<div class="hero" id="arriba">
-  <div class="hero-txt">
-    <h1>Sitios, tiendas y sistemas que dan gusto tocar.</h1>
-    <p class="lead">Estudio de desarrollo web en Caracas. Hacemos software a medida para negocios de Venezuela y Argentina.<span class="lead-extra"> <strong>Las apps que flotan aquí son nuestras y están en uso.</strong></span></p>
-    <div class="acciones">
-      <a class="inflado" href="#contacto">Pide tu presupuesto</a>
-      <a class="blando" href="#trabajos">Ver trabajos</a>
+<div class="dz-portada" id="arriba">
+  <div class="dz-intro">
+    <h1>Software a medida para operar y crecer</h1>
+    <div class="dz-intro-copy">
+      <p>Conectamos caja, inventario y despacho en sistemas hechos para tu negocio.</p>
+      <div class="acciones">
+        <a class="inflado" href="#demo-dz">Probar demo</a>
+        <a class="blando" href="#contacto">Pide tu presupuesto</a>
+      </div>
     </div>
-    <p class="pista"><i aria-hidden="true"></i>Toca una app para ir a su proyecto, o aprieta el teléfono.</p>
+  </div>
+  <div class="dz-scene-head">
+    <p>DZ Distribuidora <span>· Punto de venta</span></p>
     <button class="pausa" id="pausa" type="button" aria-pressed="false"><svg class="ic-pausa" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3.4" height="12" rx="1.4" fill="currentColor"/><rect x="10.6" y="3" width="3.4" height="12" rx="1.4" fill="currentColor"/></svg><svg class="ic-play" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.6v10.8a1 1 0 0 0 1.5.86l8.6-5.4a1 1 0 0 0 0-1.72L7 2.74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Pausar animación</button>
   </div>
-
-  <div class="escena" id="escena">
-    <span class="piso" aria-hidden="true"></span>
-    <span class="sombra tel" id="sombra-tel" aria-hidden="true"></span>
-    <span class="burbuja clara tel-burbuja" id="tel-burbuja" aria-hidden="true">¡Yeah!</span>
-    <div class="telefono" id="telefono" aria-hidden="true">
-      <div class="y-globo" id="y-globo"></div>
-    </div>
-    <a class="app" href="#p-dientico" data-app="dientico"><span class="app-cuerpo" aria-hidden="true"></span><span class="app-nombre">Dientico</span></a>
-    <a class="app" href="#p-kondo" data-app="kondo"><span class="app-cuerpo" aria-hidden="true"></span><span class="app-nombre">Kondo</span></a>
-    <a class="app" href="#p-licoradar" data-app="licoradar"><span class="app-cuerpo" aria-hidden="true"></span><span class="app-nombre">LicoRadar</span></a>
-    <a class="app" href="#p-licoapp" data-app="licoapp"><span class="app-cuerpo" aria-hidden="true"></span><span class="app-nombre">LicoApp</span></a>
+  <div class="dz-tour" id="recorrido-dz">
+    <figure class="dz-sticky">
+      <div class="dz-window">
+        <img src="assets/dz-caja-ticket.webp" width="1366" height="820" fetchpriority="high"
+          alt="Caja de DZ Distribuidora con el catálogo y la venta a la vista, y un comprobante de muestra que muestra el encabezado, dos productos y el total.">
+      </div>
+      <figcaption>Captura de DZ Distribuidora con una venta de muestra.</figcaption>
+    </figure>
   </div>
 </div>
+
+<section class="dz-demo-band" id="demo-dz" aria-labelledby="demo-dz-title" tabindex="-1">
+  <div class="dz-demo-copy">
+    <h2 id="demo-dz-title">De la caja al despacho</h2>
+    <p>Simula una venta, revisa el ticket y sigue el pedido hasta despacho. Todos los datos son de muestra.</p>
+  </div>
+  <div class="dz-demo">
+    <ol class="dz-demo-steps" aria-label="Etapas de la demo">
+      <li aria-current="step">Caja</li>
+      <li>Ticket</li>
+      <li>Despacho</li>
+    </ol>
+    <div class="dz-demo-screen">
+      <div data-dz-panel>
+        <h3>Venta en curso</h3>
+        <dl class="dz-demo-items">
+          <div><dt>Pollo entero · 2 kg</dt><dd>US$ 5,70</dd></div>
+          <div><dt>Huevos · 1 cartón</dt><dd>US$ 5,20</dd></div>
+          <div class="dz-demo-total"><dt>Total</dt><dd>US$ 10,90</dd></div>
+        </dl>
+      </div>
+      <div data-dz-panel hidden>
+        <h3>Ticket emitido</h3>
+        <p>Comprobante de muestra · Venta 000001</p>
+        <dl class="dz-demo-items">
+          <div><dt>Pollo entero · 2 kg</dt><dd>US$ 5,70</dd></div>
+          <div><dt>Huevos · 1 cartón</dt><dd>US$ 5,20</dd></div>
+          <div class="dz-demo-total"><dt>Total cobrado</dt><dd>US$ 10,90</dd></div>
+        </dl>
+      </div>
+      <div data-dz-panel hidden>
+        <h3>Pedido listo para despacho</h3>
+        <p>Venta 000001 · 2 productos. El equipo de despacho ya puede preparar el pedido.</p>
+      </div>
+    </div>
+    <button class="inflado" id="demo-dz-accion" type="button" hidden>Simular cobro</button>
+    <p class="sr" id="demo-dz-estado" aria-live="polite"></p>
+    <noscript><p>Activa JavaScript para avanzar por la demo.</p></noscript>
+  </div>
+</section>
 
 <section id="servicios" aria-labelledby="h-serv">
   <div class="cab">
@@ -895,7 +873,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .cq{container-type:inline-size}
 .ctr{--w:120px;left:calc(50% - var(--w) / 2);width:var(--w)}
 .spr-capa{position:absolute;left:0;top:0;width:100%;height:100%}
-.app .spr{filter:drop-shadow(0 16px 14px rgba(15,37,55,.16))}
 
 /* Kondo */
 .escenario[data-toy="kondo"]{container-type:inline-size;--alto:clamp(270px, 25vw, 330px);--kw:min(clamp(150px, 32cqw, 232px), calc((var(--alto) * .91 - 30px) / 1.21));--kx:12cqw}
@@ -1715,181 +1692,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   }
 
   /* =====================================================================
-     Hero: el teléfono inflado, la Y que rebota y cuatro apps que flotan
-     ===================================================================== */
-  function Hero() {
-    var escena = $('#escena'), tel = $('#telefono'), som = $('#sombra-tel'), yEl = $('#y-globo'), telBur = $('#tel-burbuja');
-    var apps = $$('.app', escena);
-    /* primero a media resolución para que aparezca enseguida; se refina cuando el navegador queda libre */
-    var desde = montados.length;
-    montar(tel, 'telefono', false, 0.5);
-    montar(yEl, 'y', false, 0.5);
-    apps.forEach(function (a) { montar($('.app-cuerpo', a), 'app_' + a.dataset.app, false, 0.5); });
-    var mios = montados.slice(desde), listo = false;
-    var cuerpo = new Cuerpo(tel, { base: 'translate(-50%,-52%) ', inc: 10, amp: 7, respira: 0.008, k: 300, c: 13, g: 1500 });
-    var Y = { y: REDUCIDO ? 34 : 0, v: 0, v0: 300, x: 0, vx: 0, q: new Muelle(430, 13), giro: new Muelle(60, 11), meta: 0 };
-    var HOGAR = {
-      ancho: { dientico: [-0.34, -0.25], kondo: [0.31, -0.31], licoradar: [-0.35, 0.21], licoapp: [0.33, 0.17] },
-      movil: { dientico: [-0.33, -0.3], kondo: [0.33, -0.33], licoradar: [-0.34, 0.24], licoapp: [0.34, 0.2] }
-    };
-    var bolas = apps.map(function (a, i) {
-      return { el: a, n: a.dataset.app, x: 0, y: 0, vx: 0, vy: 0, r: 40, esc: new Muelle(190, 11, REDUCIDO ? 1 : 0), q: new Muelle(300, 10), sel: new Muelle(260, 18, 1), rot: 0, fase: i * 1.7, entra: 0.45 + i * 0.13 };
-    });
-    var dim = { w: 0, h: 0, tw: 0, th: 0, movil: false }, rect = null, t0 = -1, t;
-    function medir() {
-      dim.w = escena.clientWidth; dim.h = escena.clientHeight; dim.tw = tel.offsetWidth; dim.th = tel.offsetHeight; dim.movil = dim.w < 600;
-      bolas.forEach(function (b) {
-        var h = HOGAR[dim.movil ? 'movil' : 'ancho'][b.n];
-        b.hx = h[0] * dim.w; b.hy = h[1] * dim.h; b.r = b.el.offsetWidth * 0.5;
-        if (!b.puesto) { b.x = b.hx; b.y = b.hy; b.puesto = true; }
-      });
-      /* sin bucle (movimiento reducido o pausa) las apps se recolocan en su sitio de una vez */
-      if (listo && !corriendo) {
-        bolas.forEach(function (b) { b.x = b.hx; b.y = b.hy; b.vx = b.vy = 0; });
-        t.leer(); t.paso(reloj, 0);
-      }
-    }
-    /* alturas de caída: la Y desde 0,6 del alto de la escena; en una columna,
-       ni el teléfono ni la Y pasan por encima de lo que está arriba */
-    function caidas() {
-      var tAlto = 160, yAlto = 0.6 * dim.h;
-      if (window.innerWidth <= 860) {
-        var er = escena.getBoundingClientRect(), arriba = Math.max.apply(null, $$('.acciones, .pista, .pausa').map(function (e) { return e.getBoundingClientRect().bottom; })) + 8;
-        var telTop = er.top + dim.h / 2 - 0.52 * dim.th;
-        var yTop = telTop + 0.251 * dim.th + yEl.offsetHeight * 0.2;
-        tAlto = clamp(telTop - arriba, 0, 160);
-        yAlto = clamp(yTop - arriba - tAlto, 0, yAlto);
-      }
-      return [tAlto, yAlto];
-    }
-    medir();
-    window.addEventListener('resize', medir);
-
-    function respuestaQuieta() {
-      telBur.classList.add('ver');
-      clearTimeout(telBur.__t);
-      telBur.__t = setTimeout(function () { telBur.classList.remove('ver'); }, 2200);
-    }
-    escena.addEventListener('pointerdown', function (e) {
-      var app = e.target.closest('.app');
-      if (app) { if (!quietud()) { var b = bolas.filter(function (b) { return b.el === app; })[0]; if (b) b.q.v += 5; } return; }
-      if (!e.target.closest('#telefono')) return;
-      if (quietud()) { respuestaQuieta(); return; }
-      var yr = yEl.getBoundingClientRect();
-      var cerca = Math.hypot(e.clientX - (yr.left + yr.width / 2), e.clientY - (yr.top + yr.height / 2)) < yr.width * 0.8;
-      if (cerca) { Y.v = Math.max(Y.v, Y.v0 * 1.75); Y.meta += 360; }
-      else { cuerpo.golpe(3.4); Y.v = Math.max(Y.v, Y.v0 * 1.3); bolas.forEach(function (b) { var d = Math.hypot(b.x, b.y) || 1; b.vx += b.x / d * 260; b.vy += b.y / d * 260; }); }
-    });
-
-    t = {
-      leer: function () { rect = escena.getBoundingClientRect(); },
-      paso: function (tt, dt) {
-        if (!listo) return;
-        if (t0 < 0) t0 = tt;
-        var te = tt - t0;
-        var pl = rect ? local(rect, 200) : [0, 0, false];
-        var Hp = dim.th || 500;
-        Y.v0 = Math.sqrt(2 * (1.35 * Hp) * (0.15 * Hp)); var g = 1.35 * Hp;
-        /* teléfono */
-        if (te < 0.12) cuerpo.hv = 0;
-        cuerpo.paso(tt, dt, pl[0] * 0.9, pl[1] * 0.7);
-        var flTel = Math.sin(tt * 1.05 + cuerpo.fase) * cuerpo.amp * cuerpo.vivo - cuerpo.hy;
-        var ks = 1 / (1 + Math.max(0, -flTel) / 120);
-        som.style.transform = 'translate(-50%,' + f2(dim.th * 0.48 - 4) + 'px) translateY(-50%) scale(' + (ks * (1 + cuerpo.q.x * 0.3)).toFixed(3) + ',' + ks.toFixed(3) + ')';
-        som.style.opacity = (0.55 + 0.45 * ks).toFixed(3);
-        /* la Y: globo que rebota sobre su baldosa */
-        if (te > 0.5 || REDUCIDO) {
-          Y.v -= g * dt; Y.y += Y.v * dt;
-          if (Y.y <= 0 && Y.v < 0) {
-            var imp = -Y.v; Y.y = 0;
-            Y.v = Y.v0 * (0.95 + Math.random() * 0.1);
-            Y.q.v += clamp(imp / Y.v0, 0.4, 2.4) * 4.6;
-            cuerpo.golpe(0.45 * clamp(imp / Y.v0, 0.5, 2));
-          }
-        }
-        var empuje = 0;
-        if (pl[2] && rect) {
-          var cx = rect.left + rect.width / 2 + Y.x, cy = rect.top + rect.height / 2 - Hp * 0.25 - Y.y;
-          var dx = cx - P.x, dy = cy - P.y, d = Math.hypot(dx, dy);
-          if (d < Hp * 0.3) empuje = (dx / (d || 1)) * (1 - d / (Hp * 0.3)) * 2600;
-        }
-        Y.vx += (-Y.x * 26 + empuje) * dt; Y.vx *= Math.exp(-dt * 4); Y.x = clamp(Y.x + Y.vx * dt, -dim.tw * 0.18, dim.tw * 0.18);
-        var q = Y.q.paso(dt, 0), giro = Y.giro.paso(dt, Y.meta);
-        var est = Math.min(0.16, Math.abs(Y.v) / Y.v0 * 0.13);
-        yEl.style.transform = 'translate3d(' + f2(Y.x) + 'px,' + f2(-Y.y) + 'px,0) rotate(' + f2(giro + Y.vx * 0.02) + 'deg) scale(' + ((1 + q * 0.7) * (1 - est * 0.5)).toFixed(4) + ',' + ((1 - q) * (1 + est)).toFixed(4) + ')';
-        /* apps: flotan en su sitio; con la mano encima se quedan quietas y crecen
-           un poco (la eligió), para que el clic caiga justo. El empuje fuerte queda
-           para cuando se aprieta el teléfono. */
-        var pw = dim.tw * 0.5, ph = dim.th * 0.5, mx = rect && pl[2] ? P.x - rect.left - rect.width / 2 : 1e5, my = rect && pl[2] ? P.y - rect.top - rect.height / 2 : 1e5;
-        bolas.forEach(function (b) {
-          var vis = te > b.entra || REDUCIDO;
-          b.esc.paso(dt, vis ? 1 : 0);
-          if (vis) b.el.style.opacity = 1;
-          var dx = mx - b.x, dy = my - b.y, d = Math.hypot(dx, dy), R = b.r * 2.4 + 40, ax, ay, fren;
-          b.elegida = vis && d < b.r + 24;
-          if (b.elegida) {
-            ax = (b.hx - b.x) * 90; ay = (b.hy - b.y) * 90; fren = 16;
-          } else {
-            var tx = b.hx + Math.sin(tt * 0.7 + b.fase) * 9, ty = b.hy + Math.cos(tt * 0.9 + b.fase) * 11;
-            ax = (tx - b.x) * 16; ay = (ty - b.y) * 16; fren = 3.2;
-            /* curiosidad: se asoma unos píxeles hacia la mano, nunca huye */
-            if (d < R) { var f = (1 - d / R) * 140; ax += dx / (d || 1) * f; ay += dy / (d || 1) * f; }
-          }
-          b.vx = (b.vx + ax * dt) * Math.exp(-dt * fren); b.vy = (b.vy + ay * dt) * Math.exp(-dt * fren);
-          b.x += b.vx * dt; b.y += b.vy * dt;
-        });
-        for (var it = 0; it < 2; it++) {
-          for (var i = 0; i < bolas.length; i++) {
-            var a = bolas[i];
-            for (var j = i + 1; j < bolas.length; j++) {
-              var b = bolas[j], ddx = b.x - a.x, ddy = b.y - a.y, dd = Math.hypot(ddx, ddy) || 1, min = (a.r + b.r) * 1.04;
-              if (dd < min) {
-                var o = (min - dd) / 2, nx = ddx / dd, ny = ddy / dd;
-                a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
-                var rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-                if (rv < 0) { a.vx += nx * rv * 0.9; a.vy += ny * rv * 0.9; b.vx -= nx * rv * 0.9; b.vy -= ny * rv * 0.9; a.q.v += -rv / 260; b.q.v += -rv / 260; }
-              }
-            }
-            /* el teléfono es una cápsula */
-            var cy2 = clamp(a.y, -ph + pw, ph - pw), ex = a.x, ey = a.y - cy2, de = Math.hypot(ex, ey) || 1, lim = pw + a.r * 0.92;
-            if (de < lim) { var pe = lim - de; a.x += ex / de * pe; a.y += ey / de * pe; a.q.v += 0.4; }
-            a.x = clamp(a.x, -dim.w / 2 + a.r, dim.w / 2 - a.r); a.y = clamp(a.y, -dim.h / 2 + a.r, dim.h / 2 - a.r * 1.3);
-          }
-        }
-        bolas.forEach(function (b) {
-          var qq = b.q.paso(dt, 0), s = Math.max(0, b.esc.x) * b.sel.paso(dt, b.elegida ? 1.08 : 1);
-          var giroMeta = b.elegida ? 0 : clamp(b.vx * 0.03, -14, 14) + Math.sin(tt * 0.8 + b.fase) * 4;
-          b.rot += (giroMeta - b.rot) * (1 - Math.exp(-dt * 6));
-          b.el.style.transform = 'translate3d(' + f2(b.x) + 'px,' + f2(b.y) + 'px,0) translate(-50%,-50%) rotate(' + f2(b.rot) + 'deg) scale(' + (s * (1 + qq * 0.5)).toFixed(4) + ',' + (s * (1 - qq * 0.7)).toFixed(4) + ')';
-        });
-      },
-      /* pausa: todo a su sitio y en reposo, sin perder la vida para cuando se reanude */
-      quieto: function () {
-        if (!listo) return;
-        bolas.forEach(function (b) { b.esc.x = 1; b.esc.v = 0; b.el.style.opacity = 1; b.x = b.hx; b.y = b.hy; b.vx = b.vy = 0; b.q.x = b.q.v = 0; b.sel.x = 1; b.sel.v = 0; b.rot = 0; b.elegida = false; });
-        cuerpo.hy = cuerpo.hv = 0; cuerpo.q.x = cuerpo.q.v = 0; Y.y = 0; Y.v = 0; Y.q.x = Y.q.v = 0;
-        if (t0 < 0 || reloj - t0 < 2) t0 = reloj - 2;
-        t.leer(); t.paso(reloj, 0);
-      }
-    };
-    registrar(t, escena);
-    /* cuando terminan las piezas a media resolución, el hero entra */
-    encolar(function () {
-      listo = true;
-      medir();
-      if (REDUCIDO) cuerpo.vivo = 0;
-      else { var c = caidas(); cuerpo.hy = c[0]; Y.y = c[1]; }
-      tel.style.transition = 'opacity .4s ease'; tel.style.opacity = '1';
-      if (REDUCIDO) bolas.forEach(function (b) { b.el.style.opacity = 1; });
-      t.leer();
-      if (REDUCIDO) t.paso(0, 0); else if (PAUSADO) t.quieto();
-      arrancar();
-      (window.requestIdleCallback || function (f) { return setTimeout(f, 600); })(function () { refinar(mios); }, { timeout: 2500 });
-    });
-    return t;
-  }
-
-  /* =====================================================================
      Movimiento: el sistema central de animación.
      - Carga GSAP y ScrollTrigger una sola vez.
      - Cada módulo se registra con iniciar() -> { destruir, pausar, reanudar }.
@@ -1956,434 +1758,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     window.__mov = { reiniciar: reiniciar, modulos: modulos };
     return { cargar: cargar, registrar: registrar, pausar: pausar, reiniciar: reiniciar, modulos: modulos, apagar: apagar, encender: encender };
   })();
-
-  /* =====================================================================
-     Hero cinematográfico: Three.js para la escena, GSAP para coordinar.
-     Sin WebGL, con movimiento reducido, en equipos muy limitados o si la
-     carga falla, entra el hero inflable de siempre (heroPlano).
-     ===================================================================== */
-  var importar = new Function('s', 'return import(s)');
-  /* ¿este equipo lleva el hero 3D? La misma regla que usa la precarga del <head> (window.__cine3d). */
-  function elegible3D() {
-    if (REDUCIDO || !(HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) return false;
-    var mem = navigator.deviceMemory || 8, nucleos = navigator.hardwareConcurrency || 8;
-    if (mem <= 2) return false;
-    /* teléfonos y tabletas modestos se quedan con el hero inflable: pesa menos y se ve igual de bien */
-    if (matchMedia('(pointer: coarse)').matches && (nucleos < 6 || mem < 4)) return false;
-    try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); }
-    catch (e) { return false; }
-  }
-  /* la descarga empieza apenas corre el script, sin esperar a las fuentes */
-  var cargaCine = elegible3D() ? Promise.all([
-    importar('three'),
-    importar('three/addons/geometries/RoundedBoxGeometry.js'),
-    importar('three/addons/environments/RoomEnvironment.js')
-  ]) : null;
-  if (cargaCine) cargaCine.catch(function () {});
-
-  /* el hero inflable se muestra siempre primero; el 3D lo reemplaza con un fundido cuando está listo */
-  var heroPlanoT = null;
-  function heroPlano() { if (!heroPlanoT) heroPlanoT = Hero(); return heroPlanoT; }
-  function soltarPlano(escena, gsap) {
-    var i = activos.indexOf(heroPlanoT); if (i >= 0) activos.splice(i, 1);
-    ioVista.unobserve(escena);
-    var piezas = $$('.telefono, .sombra.tel, .piso, .tel-burbuja, .app-cuerpo', escena);
-    /* si el inflable todavía no se ve (el 3D llegó primero), se cambia sin fundido */
-    if (parseFloat(getComputedStyle($('.telefono', escena)).opacity) < 0.5) { escena.classList.add('cine'); return; }
-    gsap.to(piezas, { opacity: 0, duration: 0.35, ease: 'power1.in', onComplete: function () {
-      escena.classList.add('cine');
-      piezas.forEach(function (e) { e.style.opacity = '1'; });
-    } });
-  }
-  function volverPlano(escena) {
-    escena.classList.remove('cine');
-    if (heroPlanoT && activos.indexOf(heroPlanoT) < 0) { registrar(heroPlanoT, escena); arrancar(); }
-  }
-  function HeroCine() {
-    var escena = $('#escena');
-    heroPlano();
-    if (!cargaCine) { Movimiento.cargar(); return; }
-    var t0 = performance.now();
-    Promise.all([
-      cargaCine,
-      Movimiento.cargar(),
-      document.fonts ? Promise.all([document.fonts.load('800 54px "Schibsted Grotesk"'), document.fonts.load('700 40px "Schibsted Grotesk"')]).catch(function () {}) : null
-    ]).then(function (m) {
-      /* si tardó demasiado, mejor no cambiar el hero delante de la persona */
-      if (performance.now() - t0 > 8000) { console.warn('Hero 3D: tardó más de 8 s, se queda el inflable'); return; }
-      var mods = m[0];
-      Movimiento.registrar({
-        nombre: 'hero3d',
-        iniciar: function (gsap) {
-          try { return EscenaCine(escena, mods[0], mods[1].RoundedBoxGeometry, mods[2].RoomEnvironment, gsap, function () { soltarPlano(escena, gsap); }); }
-          catch (err) { console.warn('Hero 3D: se usa el respaldo', err); volverPlano(escena); return {}; }
-        },
-        /* si se apaga por movimiento reducido, vuelve el inflable y el 3D no regresa encima */
-        alApagar: function () { if (REDUCIDO) this.bloqueado = true; volverPlano(escena); }
-      });
-    }).catch(function (err) { console.warn('Hero 3D: no cargó, se queda el inflable', err); });
-  }
-
-  function EscenaCine(escena, THREE, RBox, RoomEnv, gsap, alEstar) {
-    var quitar = [];
-    function escuchar(el, ev, fn, o) { el.addEventListener(ev, fn, o); quitar.push(function () { el.removeEventListener(ev, fn, o); }); }
-    var movil = matchMedia('(max-width: 860px)').matches, tactil = matchMedia('(hover: none)').matches;
-
-    /* ---------- render ---------- */
-    var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    var dprMax = movil ? 1.5 : 2;
-    renderer.setPixelRatio(Math.min(dprMax, window.devicePixelRatio || 1));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
-
-    var cv = renderer.domElement; cv.className = 'cine-cv'; cv.setAttribute('aria-hidden', 'true');
-    escena.insertBefore(cv, escena.firstChild);
-
-    var scene = new THREE.Scene();
-    var pmrem = new THREE.PMREMGenerator(renderer);
-    var env = pmrem.fromScene(new RoomEnv(), 0.04).texture;
-    scene.environment = env;
-    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
-
-    /* luz de estudio: principal que sigue a la mano, relleno de cielo y un contraluz manteca */
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd9e4ee, 0.55));
-    var luz = new THREE.DirectionalLight(0xffffff, 2.1);
-    luz.position.set(-4, 6, 8);
-    scene.add(luz);
-    var contra = new THREE.PointLight(0xFFD06A, 22, 16, 2); contra.position.set(3.5, 2.8, -1.6); scene.add(contra);
-    /* sombra suave: un difuminado detrás de cada objeto, como la sombra del vinil sobre el fondo */
-    var sombraTx = (function () {
-      var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d');
-      var g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, 'rgba(15,37,55,0.55)'); g.addColorStop(0.45, 'rgba(15,37,55,0.22)'); g.addColorStop(1, 'rgba(15,37,55,0)');
-      x.fillStyle = g; x.fillRect(0, 0, 128, 128); var tx = new THREE.CanvasTexture(c); return tx;
-    })();
-    var sombraGeo = new THREE.PlaneGeometry(1, 1);
-    function sombra() {
-      var m = new THREE.Mesh(sombraGeo, new THREE.MeshBasicMaterial({ map: sombraTx, transparent: true, depthWrite: false, toneMapped: false }));
-      m.renderOrder = -1; scene.add(m); return m;
-    }
-
-    function vinilo(col, o) {
-      return new THREE.MeshPhysicalMaterial(Object.assign({
-        color: col, roughness: 0.36, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.16,
-        sheen: 0.35, sheenColor: new THREE.Color(0xffffff), sheenRoughness: 0.55, envMapIntensity: 0.85
-      }, o || {}));
-    }
-    var SEG = movil ? 4 : 6;
-
-    /* ---------- teléfono ---------- */
-    var tel = new THREE.Group(); scene.add(tel); var telSombra = sombra();
-    var telCuerpo = new THREE.Mesh(new RBox(2.15, 3.95, 0.62, SEG, 0.27), vinilo(0x0F2537, { roughness: 0.3 }));
-    telCuerpo.castShadow = true; tel.add(telCuerpo);
-    function rrect(x, c, y, w, h, r) { x.beginPath(); x.roundRect(c, y, w, h, r); x.fill(); }
-    function pantallaCanvas() {
-      var W = 512, H = 1075, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-      var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#FBFDFF'); g.addColorStop(1, '#E6EEF5');
-      x.fillStyle = g; rrect(x, 0, 0, W, H, 64);
-      x.fillStyle = '#1D3B57'; rrect(x, W / 2 - 58, 26, 116, 20, 10);
-      var t = 230, tx = W / 2 - t / 2, ty = 196;
-      x.fillStyle = '#0F2537'; rrect(x, tx, ty, t, t, 56);
-      x.strokeStyle = '#FFD06A'; x.lineWidth = 26; x.lineCap = 'round'; x.lineJoin = 'round';
-      x.beginPath(); x.moveTo(tx + 46, ty + 76); x.lineTo(tx + 90, ty + 116); x.lineTo(tx + 46, ty + 156); x.stroke();
-      x.fillStyle = '#0F2537'; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '-2px';
-      x.font = '800 54px "Schibsted Grotesk", system-ui, sans-serif'; x.fillText('Yeah-solutions', W / 2, ty + t + 94);
-      x.fillStyle = '#FFD06A'; rrect(x, W / 2 - 168, ty + t + 132, 336, 30, 15); rrect(x, W / 2 - 118, ty + t + 182, 236, 30, 15);
-      x.fillStyle = '#0F2537'; rrect(x, W / 2 - 132, H - 252, 264, 94, 47);
-      x.fillStyle = '#fff'; x.font = '700 40px "Schibsted Grotesk", system-ui, sans-serif'; x.fillText('Empezar', W / 2, H - 191);
-      x.fillStyle = '#A9BACA'; rrect(x, W / 2 - 70, H - 66, 140, 14, 7);
-      return c;
-    }
-    var pTx = new THREE.CanvasTexture(pantallaCanvas()); pTx.colorSpace = THREE.SRGBColorSpace; pTx.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    var pantalla = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 3.4), new THREE.MeshStandardMaterial({
-      map: pTx, transparent: true, roughness: 0.22, metalness: 0, emissive: 0xffffff, emissiveMap: pTx, emissiveIntensity: 0.42, envMapIntensity: 0.6
-    }));
-    pantalla.position.z = 0.312; tel.add(pantalla);
-    /* si la fuente llega después, la pantalla se vuelve a dibujar con ella */
-    function redibujar() { pTx.image = pantallaCanvas(); pTx.needsUpdate = true; if (!activo) pintar(); }
-    if (document.fonts) { escuchar(document.fonts, 'loadingdone', redibujar); document.fonts.load('800 54px "Schibsted Grotesk"').then(function () { if (renderer) redibujar(); }, function () {}); }
-
-    /* la Y: globo blanco que rebota sobre su baldosa, como en el logo */
-    var yG = new THREE.Group(), matY = vinilo(0xffffff, { roughness: 0.28 });
-    function tubo(a, b, r) {
-      var cur = new THREE.LineCurve3(new THREE.Vector3(a[0], a[1], 0), new THREE.Vector3(b[0], b[1], 0));
-      var m = new THREE.Mesh(new THREE.TubeGeometry(cur, 1, r, 18, false), matY); m.castShadow = true; yG.add(m);
-      [a, b].forEach(function (p) { var e = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), matY); e.position.set(p[0], p[1], 0); e.castShadow = true; yG.add(e); });
-    }
-    tubo([0, 0], [-0.19, 0.27], 0.07); tubo([0, 0], [0.19, 0.27], 0.07); tubo([0, 0], [0, -0.25], 0.07);
-    var Y0 = { x: 0.2, y: 0.69, z: 0.42 };
-    yG.position.set(Y0.x, Y0.y, Y0.z); tel.add(yG);
-
-    /* ---------- apps: baldosas de vinil con su glifo en relieve ---------- */
-    var EXT = { depth: 0.05, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.026, bevelSegments: movil ? 2 : 4, curveSegments: movil ? 10 : 20 };
-    function extruir(shape, mat, z) {
-      var g = new THREE.ExtrudeGeometry(shape, EXT); g.center();
-      var m = new THREE.Mesh(g, mat); m.position.z = z || 0.25; m.castShadow = true; return m;
-    }
-    function rectShape(x, y, w, h, r, s) {
-      s = s || new THREE.Shape();
-      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
-      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
-      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
-    }
-    var blanco = vinilo(0xffffff, { roughness: 0.3 }), tinta = vinilo(0x0F2537, { roughness: 0.3 }), rojo = vinilo(0xD9442E, { roughness: 0.3 });
-    var GLIFO = {
-      dientico: function (g) {
-        var s = new THREE.Shape();
-        s.moveTo(0, 0.2);
-        s.bezierCurveTo(0.12, 0.31, 0.33, 0.29, 0.31, 0.07); s.bezierCurveTo(0.3, -0.06, 0.22, -0.1, 0.2, -0.22);
-        s.bezierCurveTo(0.18, -0.33, 0.08, -0.33, 0.06, -0.22); s.bezierCurveTo(0.04, -0.13, -0.04, -0.13, -0.06, -0.22);
-        s.bezierCurveTo(-0.08, -0.33, -0.18, -0.33, -0.2, -0.22); s.bezierCurveTo(-0.22, -0.1, -0.3, -0.06, -0.31, 0.07);
-        s.bezierCurveTo(-0.33, 0.29, -0.12, 0.31, 0, 0.2);
-        var d = extruir(s, blanco); g.add(d);
-        var morado = vinilo(0x22113F, { roughness: 0.25 }), lila = vinilo(0x9A72EE, { roughness: 0.5, clearcoat: 0.3 }), menta = vinilo(0x3DF5B0, { roughness: 0.3 });
-        [-0.085, 0.085].forEach(function (x) {
-          var o = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12), morado); o.scale.set(1, 1.35, 0.6); o.position.set(x, 0.07, 0.33); g.add(o);
-          var br = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), blanco); br.position.set(x + 0.012, 0.09, 0.355); g.add(br);
-          var m = new THREE.Mesh(new THREE.SphereGeometry(0.04, 14, 10), lila); m.scale.set(1.3, 0.75, 0.35); m.position.set(x * 1.75, -0.02, 0.31); g.add(m);
-        });
-        var son = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.055, -0.005, 0.335), new THREE.Vector3(0, -0.07, 0.345), new THREE.Vector3(0.055, -0.005, 0.335)), 12, 0.012, 8, false), morado); g.add(son);
-        var bri = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.22, 0.1, 0.31), new THREE.Vector3(-0.21, 0.2, 0.32), new THREE.Vector3(-0.12, 0.215, 0.32)), 12, 0.022, 8, false), menta); g.add(bri);
-      },
-      kondo: function (g) {
-        var s = rectShape(-0.23, -0.31, 0.46, 0.62, 0.06);
-        [[-0.16, 0.08], [0.03, 0.08], [-0.16, -0.1], [0.03, -0.1]].forEach(function (p) { s.holes.push(rectShape(p[0], p[1], 0.13, 0.13, 0.03, new THREE.Path())); });
-        s.holes.push(rectShape(-0.06, -0.31, 0.12, 0.14, 0.03, new THREE.Path()));
-        g.add(extruir(s, blanco));
-      },
-      licoradar: function (g) {
-        function anillo(r1, r2) { var s = new THREE.Shape(); s.absarc(0, 0, r1, 0, Math.PI * 2, false); var h = new THREE.Path(); h.absarc(0, 0, r2, 0, Math.PI * 2, true); s.holes.push(h); return s; }
-        g.add(extruir(anillo(0.3, 0.215), blanco)); g.add(extruir(anillo(0.13, 0.06), blanco));
-        var p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 18, 14), rojo); p.position.set(0.17, 0.17, 0.3); p.castShadow = true; g.add(p);
-      },
-      licoapp: function (g) {
-        var s = new THREE.Shape();
-        s.moveTo(-0.055, 0.3); s.lineTo(0.055, 0.3); s.lineTo(0.055, 0.15); s.quadraticCurveTo(0.16, 0.1, 0.16, 0.02);
-        s.lineTo(0.16, -0.27); s.quadraticCurveTo(0.16, -0.32, 0.11, -0.32); s.lineTo(-0.11, -0.32); s.quadraticCurveTo(-0.16, -0.32, -0.16, -0.27);
-        s.lineTo(-0.16, 0.02); s.quadraticCurveTo(-0.16, 0.1, -0.055, 0.15); s.lineTo(-0.055, 0.3);
-        g.add(extruir(s, tinta));
-        var et = new THREE.Mesh(new RBox(0.2, 0.17, 0.04, 2, 0.02), blanco); et.position.set(0, -0.1, 0.32); g.add(et);
-        var ta = new THREE.Mesh(new RBox(0.13, 0.07, 0.12, 2, 0.02), rojo); ta.position.set(0, 0.34, 0.25); g.add(ta);
-      }
-    };
-    var DATOS = {
-      dientico: { col: 0x86C8F5, f: [-0.34, -0.25], z: 0.7, fase: 0 },
-      kondo: { col: 0xB3A3FF, f: [0.31, -0.31], z: -0.7, fase: 1.7 },
-      licoradar: { col: 0xFF8B7B, f: [-0.35, 0.22], z: -0.3, fase: 3.4 },
-      licoapp: { col: 0xFFD06A, f: [0.33, 0.18], z: 1.0, fase: 5.1 }
-    };
-    var cajaGeo = new RBox(1, 1, 0.42, SEG, 0.25);
-    var apps = $$('.app', escena).map(function (el, i) {
-      var d = DATOS[el.dataset.app], g = new THREE.Group(), pivote = new THREE.Group();
-      var caja = new THREE.Mesh(cajaGeo, vinilo(d.col)); caja.castShadow = true; pivote.add(caja);
-      GLIFO[el.dataset.app](pivote); g.add(pivote); scene.add(g); var so = sombra();
-      el.style.opacity = 0;
-      return { el: el, g: g, so: so, lado: 0, d: d, base: new THREE.Vector3(), esc: 1, hover: { v: 0 }, intro: { s: 0, z: -5, ry: -2.6 }, zoom: { v: 0 }, retro: { v: 0 }, empuje: { v: 0 }, i: i };
-    });
-
-    /* ---------- medidas: el teléfono ocupa ~70 % del alto; las apps, sus sitios de siempre ---------- */
-    var W = 1, H = 1, hh = 3, hw = 3, tanF = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    function medir() {
-      W = cv.clientWidth; H = cv.clientHeight; var He = escena.clientHeight || H;
-      renderer.setSize(W, H, false);
-      cam.aspect = W / H;
-      hh = 3.95 / (movil ? 0.62 : 0.7) / 2 * (H / He);
-      cam.position.z = hh / tanF; hw = hh * cam.aspect;
-      cam.updateProjectionMatrix();
-      var kx = (escena.clientWidth || W) / W, ky = He / H;
-      var esc = Math.min(1, (hw * kx) / 3) * (movil ? 0.92 : 1);
-      apps.forEach(function (a) { a.base.set(a.d.f[0] * 2 * hw * kx, -a.d.f[1] * 2 * hh * ky, a.d.z); a.esc = esc; });
-    }
-    medir();
-    var tRes = 0; escuchar(window, 'resize', function () { cancelAnimationFrame(tRes); tRes = requestAnimationFrame(function () { medir(); if (!activo) pintar(); }); });
-
-    /* ---------- estado y movimiento ---------- */
-    var t = 0, mx = 0, my = 0, scrollP = { p: 0 };
-    var intro = { tel: { y: -5.5, s: 0.7, rx: 0.7, ry: -0.6 }, yAlto: 3.2, op: 0 };
-    var golpeT = { sq: 0, salto: 0 };
-    var v = new THREE.Vector3(), objetivo = new THREE.Vector3();
-    var ray = new THREE.Raycaster(), nd = new THREE.Vector2(), sobreTel = false;
-
-    function actualizar(dt) {
-      t += dt;
-      var r = escena.getBoundingClientRect();
-      var tmx, tmy;
-      if (P.activo && !tactil && P.y > r.top - 120 && P.y < r.bottom + 120) {
-        tmx = clamp((P.x - r.left - r.width / 2) / (r.width / 2), -1.4, 1.4); tmy = clamp((P.y - r.top - r.height / 2) / (r.height / 2), -1.4, 1.4);
-      } else { tmx = Math.sin(t * 0.3) * 0.3; tmy = Math.cos(t * 0.23) * 0.18; }
-      var e = 1 - Math.exp(-dt * 3.2); mx += (tmx - mx) * e; my += (tmy - my) * e;
-      var sp = scrollP.p;
-
-      cam.position.x = mx * 0.6; cam.position.y = -my * 0.38 + sp * 0.4; cam.lookAt(0, -sp * 0.5, 0);
-      luz.position.set(-4 + mx * 3, 6 - my * 2, 8);
-      contra.intensity = 22 + Math.sin(t * 0.8) * 4;
-
-      /* el teléfono flota, se inclina hacia la mano y, al bajar, se recuesta y se aleja */
-      var retroG = 0; apps.forEach(function (a) { retroG = Math.max(retroG, a.retro.v); });
-      var sq = golpeT.sq;
-      tel.position.set(0, intro.tel.y + Math.sin(t * 1.05) * 0.06 - sp * 0.6, -retroG * 2.2 - sp * 1.2);
-      tel.rotation.set(my * 0.14 + sp * 0.5 + intro.tel.rx, mx * 0.24 + intro.tel.ry - sp * 0.6, Math.sin(t * 0.7) * 0.015);
-      var ts = intro.tel.s * (1 - retroG * 0.25);
-      tel.scale.set(ts * (1 + sq * 0.6), ts * (1 - sq), ts);
-      telSombra.position.set(tel.position.x + 0.25, tel.position.y - 0.35, tel.position.z - 0.9);
-      telSombra.scale.set(3.4 * ts, 5.2 * ts, 1); telSombra.material.opacity = 0.5 * intro.tel.s;
-
-      /* la Y rebota sobre su baldosa y se aplasta al tocarla */
-      var fase = Math.abs(Math.sin(t * 2.7)), contacto = Math.pow(1 - fase, 6);
-      yG.position.set(Y0.x + Math.sin(t * 0.9) * 0.02, Y0.y + 0.02 + fase * 0.26 + golpeT.salto + intro.yAlto, Y0.z);
-      yG.scale.set(1 + contacto * 0.22, 1 - contacto * 0.24, 1);
-      yG.rotation.z = Math.sin(t * 1.35) * 0.12; yG.rotation.y = mx * 0.3;
-
-      apps.forEach(function (a) {
-        var b = a.base, f = a.d.fase, h = a.hover.v, dx = Math.sign(b.x) || 1, dy = Math.sign(b.y) || 1;
-        var ang = sp * 1.25, co = Math.cos(ang), si = Math.sin(ang);
-        var ox = b.x * co - b.z * si, oz = b.x * si + b.z * co;
-        var px = ox + Math.sin(t * 0.7 + f) * 0.09 + dx * a.empuje.v * 0.7;
-        var py = b.y * (1 - sp * 0.25) + sp * 0.5 + Math.cos(t * 0.9 + f) * 0.11 + dy * a.empuje.v * 0.4;
-        var pz = oz + h * 0.7 + a.intro.z - a.retro.v * 3.5;
-        /* foco: la elegida viene hacia la cámara */
-        objetivo.set(cam.position.x * 0.9, cam.position.y * 0.9 - 0.1, cam.position.z - 7);
-        v.set(px, py, pz).lerp(objetivo, a.zoom.v);
-        a.g.position.copy(v);
-        var gira = 1 - h * 0.75;
-        a.g.rotation.set(
-          (-my * 0.28 + Math.sin(t * 0.8 + f) * 0.07) * gira - sp * 0.35 * dy,
-          (mx * 0.38 + Math.cos(t * 0.6 + f) * 0.12) * gira + ang + a.intro.ry + a.zoom.v * Math.PI * 2,
-          Math.sin(t * 0.5 + f) * 0.06 * gira);
-        a.g.scale.setScalar(Math.max(0.0001, a.esc * a.intro.s * (1 + h * 0.14) * (1 - a.retro.v * 0.6) * (1 + a.zoom.v * 0.25)));
-        a.so.position.set(a.g.position.x + 0.14, a.g.position.y - 0.32 * a.g.scale.x, a.g.position.z - 0.55);
-        a.so.scale.setScalar(1.55 * a.g.scale.x); a.so.material.opacity = 0.42 * Math.min(1, a.intro.s) * (1 - a.zoom.v);
-      });
-
-      /* ¿la mano está sobre el teléfono? cursor de mano */
-      if (!tactil && P.activo) {
-        nd.set((P.x - r.left) / r.width * 2 - 1, -((P.y - r.top) / r.height * 2 - 1));
-        ray.setFromCamera(nd, cam);
-        var s = ray.intersectObject(telCuerpo, false).length > 0;
-        if (s !== sobreTel) { sobreTel = s; escena.style.cursor = s ? 'pointer' : ''; }
-      }
-    }
-    function enlaces() {
-      apps.forEach(function (a) {
-        v.copy(a.g.position).project(cam);
-        var px = v.x * 0.5 * W, py = -v.y * 0.5 * H;
-        var dist = cam.position.distanceTo(a.g.position);
-        var lado = Math.max(24, a.g.scale.x / (2 * tanF * dist) * H);
-        if (Math.abs(lado - a.lado) > 0.5) { a.lado = lado; a.el.style.width = lado.toFixed(1) + 'px'; }
-        a.el.style.transform = 'translate3d(' + f2(px - a.lado / 2) + 'px,' + f2(py - a.lado / 2) + 'px,0)';
-        a.el.style.opacity = (intro.op * (1 - Math.max(a.zoom.v, a.retro.v))).toFixed(3);
-      });
-    }
-    function pintar() { enlaces(); renderer.render(scene, cam); }
-
-    /* ---------- bucle: el ticker de GSAP, solo con la escena a la vista ---------- */
-    var activo = false, visible = true, lentos = 0, cuadros = 0, bajo = false, medio = false;
-    function cuadro(tiempo, delta) {
-      /* sin tocar nada por 10 s, basta con la mitad de cuadros */
-      if (performance.now() - mano > 10000 && (medio = !medio)) return;
-      var dt = Math.min(0.05, delta / 1000);
-      if (!bajo) {
-        if (delta > 34) lentos++;
-        if (cuadros > 90 && lentos > 40) { bajo = true; renderer.setPixelRatio(1); medir(); }
-      }
-      cuadros++;
-      actualizar(dt); pintar();
-    }
-    var preparado = false;
-    function encender() {
-      if (!preparado || activo || !visible || document.hidden) return;
-      if (PAUSADO) { actualizar(0); pintar(); return; }
-      activo = true; gsap.ticker.add(cuadro);
-    }
-    function apagar() { if (!activo) return; activo = false; gsap.ticker.remove(cuadro); }
-    var io = new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) encender(); else apagar(); }, { rootMargin: '80px 0px' });
-    io.observe(escena); quitar.push(function () { io.disconnect(); });
-    escuchar(document, 'visibilitychange', function () { if (document.hidden) apagar(); else encender(); });
-
-    /* ---------- interacción ---------- */
-    var enCurso = false;
-    apps.forEach(function (a) {
-      function sobre() { if (!enCurso) gsap.to(a.hover, { v: 1, duration: 0.55, ease: 'back.out(2.2)', overwrite: true }); }
-      function fuera() { gsap.to(a.hover, { v: 0, duration: 0.6, ease: 'power3.out', overwrite: true }); }
-      escuchar(a.el, 'pointerenter', sobre); escuchar(a.el, 'pointerleave', fuera);
-      escuchar(a.el, 'focus', sobre); escuchar(a.el, 'blur', fuera);
-      escuchar(a.el, 'click', function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        if (enCurso) return; enCurso = true;
-        var href = a.el.getAttribute('href'), dest = document.querySelector(href);
-        if (PAUSADO) { irA(); return; }
-        var tl = gsap.timeline({ onComplete: irA });
-        tl.to(a.zoom, { v: 1, duration: 0.8, ease: 'power3.inOut' }, 0);
-        apps.forEach(function (o) { if (o !== a) tl.to(o.retro, { v: 1, duration: 0.6, ease: 'power2.in' }, 0); });
-        tl.to(a.hover, { v: 0, duration: 0.4 }, 0);
-        function irA() {
-          if (history.pushState) history.pushState(null, '', href);
-          if (dest) dest.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          document.dispatchEvent(new CustomEvent('yeah:ir', { detail: href }));
-          gsap.delayedCall(0.9, function () {
-            gsap.set(a.zoom, { v: 0 }); apps.forEach(function (o) { gsap.set(o.retro, { v: 0 }); gsap.set(o.intro, { s: 0 }); });
-            gsap.to(apps.map(function (o) { return o.intro; }), { s: 1, duration: 0.9, ease: 'back.out(1.7)', stagger: 0.08 });
-            enCurso = false;
-          });
-        }
-      });
-    });
-    /* apretar el teléfono: se aplasta, la Y salta y las apps se apartan */
-    escuchar(escena, 'pointerdown', function (e) {
-      if (e.target.closest('.app') || enCurso) return;
-      var r = escena.getBoundingClientRect();
-      nd.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1));
-      ray.setFromCamera(nd, cam);
-      if (!ray.intersectObject(tel, true).length || PAUSADO) return;
-      gsap.timeline()
-        .to(golpeT, { sq: 0.13, duration: 0.09, ease: 'power2.out' })
-        .to(golpeT, { sq: 0, duration: 0.9, ease: 'elastic.out(1, 0.35)' });
-      gsap.timeline().to(golpeT, { salto: 0.9, duration: 0.32, ease: 'power2.out' }).to(golpeT, { salto: 0, duration: 0.7, ease: 'bounce.out' });
-      apps.forEach(function (a, i) { gsap.fromTo(a.empuje, { v: 0 }, { v: 1, duration: 0.18, ease: 'power2.out', delay: i * 0.02, onComplete: function () { gsap.to(a.empuje, { v: 0, duration: 1.3, ease: 'elastic.out(1, 0.4)' }); } }); });
-    });
-
-    /* ---------- scroll: al bajar, las apps se abren y vienen hacia ti; el teléfono se recuesta ---------- */
-    gsap.to(scrollP, { p: 1, ease: 'none', scrollTrigger: { trigger: '#arriba', start: 'top top', end: 'bottom top', scrub: 0.8 } });
-
-    /* ---------- entrada ---------- */
-    /* los shaders se compilan en segundo plano (sin trabar la página); recién entonces
-       el hero inflable se desvanece y entra el 3D */
-    function entrar() {
-      if (!renderer || preparado) return;
-      preparado = true;
-      if (alEstar) alEstar();
-      actualizar(0); pintar();
-      gsap.timeline({ delay: 0.3 })
-        .to(cv, { opacity: 1, duration: 0.6, ease: 'power1.out' }, 0)
-        .to(intro.tel, { y: 0, s: 1, rx: 0, ry: 0, duration: 1.6, ease: 'expo.out' }, 0)
-        .to(intro, { yAlto: 0, duration: 1.1, ease: 'bounce.out' }, 0.55)
-        .to(apps.map(function (a) { return a.intro; }), { s: 1, z: 0, ry: 0, duration: 1.25, ease: 'back.out(1.5)', stagger: 0.12 }, 0.5)
-        .to(intro, { op: 1, duration: 0.6, ease: 'power1.out' }, 1.0);
-      encender();
-    }
-    if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(scene, cam).then(entrar, entrar);
-    else requestAnimationFrame(entrar);
-    window.__cine = { info: function () { return { llamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, dpr: renderer.getPixelRatio(), bajo: bajo, activo: activo }; } };
-
-    return {
-      pausar: function () { apagar(); actualizar(0); pintar(); },
-      reanudar: function () { encender(); },
-      destruir: function () {
-        apagar();
-        quitar.forEach(function (f) { f(); }); quitar.length = 0;
-        scene.traverse(function (o) {
-          if (o.geometry) o.geometry.dispose();
-          if (o.material) [].concat(o.material).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
-        });
-        sombraTx.dispose(); pTx.dispose(); env.dispose(); pmrem.dispose();
-        renderer.dispose(); renderer.forceContextLoss(); cv.remove(); renderer = null;
-        escena.classList.remove('cine'); escena.style.cursor = '';
-        apps.forEach(function (a) { a.el.style.width = ''; a.el.style.transform = ''; a.el.style.opacity = ''; });
-        window.__cine = null;
-      }
-    };
-  }
 
   /* =====================================================================
      Servicios (fase 3): alrededor de los juguetes, que siguen con su física
@@ -2676,8 +2050,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
        propiedad CSS translate (vía --mx/--my), así el estirón de :hover y
        :active que ya tenían sigue funcionando;
      - onda al presionar cualquier botón (también en el teléfono);
-     - un aro guía que acompaña al cursor y dice "Toca" sobre los escenarios
-       y "Ver" sobre las apps del hero. El cursor del sistema no se esconde;
+     - un aro guía que acompaña al cursor y dice "Toca" sobre los escenarios.
+       El cursor del sistema sigue visible;
      - menú con subrayado manteca y la sección en la que estás marcada.
      Lo de ratón solo corre con puntero fino; teclado y foco no cambian.
      ===================================================================== */
@@ -2731,8 +2105,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
           var actual = '';
           escuchar(window, 'pointermove', function (e) {
             ax(e.clientX + 30); ay(e.clientY + 30);
-            var t = e.target.closest ? e.target.closest('.escenario, .escena .app') : null;
-            var palabra = t ? (t.classList.contains('app') ? 'Ver' : 'Toca') : '';
+            var t = e.target.closest ? e.target.closest('.escenario') : null;
+            var palabra = t ? 'Toca' : '';
             if (palabra !== actual) {
               actual = palabra;
               if (palabra) txt.textContent = palabra;
@@ -2907,8 +2281,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
           var dx = e.clientX - P2.x, dy = e.clientY - P2.y;
           if (!P2.dentro) { Yc.x = e.clientX + OFX; Yc.y = e.clientY + OFY; dx = dy = 0; }
           P2.x = e.clientX; P2.y = e.clientY; P2.dentro = true;
-          /* sobre apps y escenarios manda el aro ("Ver" / "Toca"): la Y se esconde */
-          var t = e.target.closest ? e.target.closest('.escenario, .escena .app, input, textarea, select') : null;
+          /* Sobre los escenarios aparece el aro «Toca» y se esconde la Y. */
+          var t = e.target.closest ? e.target.closest('.escenario, input, textarea, select') : null;
           oculto = t ? 1 : 0;
           recorrido += Math.hypot(dx, dy);
           if (encendido && !PAUSADO && !oculto && recorrido > 30) { recorrido = 0; soltar(e.clientX, e.clientY, dx, dy); }
@@ -3987,7 +3361,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   /* ---------- arranque: primero las fuentes, porque el lienzo escribe texto ---------- */
   function iniciar() {
     if (iniciar.hecho) return; iniciar.hecho = true;
-    HeroCine(); ServiciosCine(); PortafolioCine(); RelatoCine(); MicroCine(); ContactoCine(); CursorCine();
+    ServiciosCine(); PortafolioCine(); RelatoCine(); MicroCine(); ContactoCine(); CursorCine();
     var cerca = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
