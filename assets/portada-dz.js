@@ -66,10 +66,8 @@
       ? Math.max(toolbar.offsetHeight, caption.offsetHeight)
       : toolbar.offsetHeight + caption.offsetHeight;
     const available = Math.min(desktop.matches ? 1080 : 620, viewportHeight - top - controlsHeight - 8);
-    // Measure from the document start so resizing or pausing mid-scroll cannot
-    // change the framing the visitor will see when they return to the top.
-    const openingTop = tour.getBoundingClientRect().top + window.scrollY + (desktop.matches ? 0 : toolbar.offsetHeight);
-    const openingRoom = Math.max(1, viewportHeight - openingTop - 12);
+    // La caja sigue al teléfono. Se encuadra cuando alcanza la cabecera fija.
+    const openingRoom = Math.max(1, available);
     const initialHeight = Math.min(openingRoom, width * imageHeight / imageWidth);
     const initialWidth = initialHeight * imageWidth / imageHeight;
     tour.style.setProperty('--dz-opening-width', `${initialWidth}px`);

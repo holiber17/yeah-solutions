@@ -19,7 +19,7 @@
   padding-block-start: clamp(22px, 5svh, 50px);
 }
 
-.dz-intro h1 {
+.dz-intro h2 {
   max-width: 15ch;
   font-size: clamp(2rem, 5.7vw, 5rem);
   font-weight: 800;
@@ -59,7 +59,7 @@
   color: var(--tinta-2);
 }
 
-.dz-scene-head #pausa {
+.dz-scene-head #pausa-dz {
   margin: 0;
 }
 
@@ -268,7 +268,7 @@ html:has(#demo-dz:target) {
     gap: 16px;
   }
 
-  .dz-intro h1 {
+  .dz-intro h2 {
     max-width: none;
     font-size: clamp(1.75rem, calc(5vw - 18px), 4.25rem);
     line-height: 1.08;
@@ -291,12 +291,12 @@ html:has(#demo-dz:target) {
 @media (max-width: 680px) {
   .dz-intro .acciones { gap: 8px; }
   .dz-intro .acciones > a { padding-inline: 13px; min-height: 46px; font-size: .86rem; }
-  .dz-intro h1 { max-width: 17ch; }
+  .dz-intro h2 { max-width: 17ch; }
   .dz-demo-band#demo-dz { grid-template-columns: 1fr; }
 }
 
 @media (760px <= width < 960px) {
-  .dz-intro h1 { font-size: clamp(1.6rem, 3.2vw, 1.8rem); }
+  .dz-intro h2 { font-size: clamp(1.6rem, 3.2vw, 1.8rem); }
   .dz-intro-copy .acciones a { padding-inline: 10px; font-size: .85rem; }
   .dz-scene-head p span { display: none; }
   .dz-sticky { column-gap: 12px; }
@@ -304,9 +304,9 @@ html:has(#demo-dz:target) {
 
 @media (max-width: 440px) and (max-height: 700px) {
   .dz-portada { padding-block-start: 17px; }
-  .dz-intro h1 { max-width: none; font-size: clamp(1.7rem, 7.5vw, 2rem); }
+  .dz-intro h2 { max-width: none; font-size: clamp(1.7rem, 7.5vw, 2rem); }
   .dz-intro-copy p { margin-top: 8px; font-size: .94rem; line-height: 1.4; }
   .dz-intro .acciones { margin-top: 12px; }
   .dz-scene-head p span { display: none; }
-  .dz-scene-head #pausa { font-size: .84rem; padding-inline: 8px 10px; gap: 5px; }
+  .dz-scene-head #pausa-dz { font-size: .84rem; padding-inline: 8px 10px; gap: 5px; }
 }
