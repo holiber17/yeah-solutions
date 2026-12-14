@@ -194,8 +194,10 @@ html:has(#demo-dz:target) {
     transform: var(--screen-transform);
     clip-path: var(--screen-clip);
     position: relative;
-    width: var(--dz-frame-width);
-    height: var(--dz-frame-height);
+    width: var(--dz-image-width);
+    height: var(--dz-stage-height);
+    margin-inline: calc((100% - var(--dz-image-width)) / 2);
+    border-radius: 0;
   }
 
   .dz-sequence:has(.dz-texture) .dz-tour[data-motion] .dz-window { transform: none; clip-path: none; }

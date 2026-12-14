@@ -2219,31 +2219,43 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
           float paso = mezclaDZ * 1.24 - vMapUv.y * 0.24;
           vec3 papel = vec3(0.974, 0.975, 0.97);
           vec3 fondo = mix(gl_FragColor.rgb, papel, smoothstep(0.0, 0.45, paso));
-          gl_FragColor.rgb = mix(fondo, texture2D(fotoDZ, uvDZ).rgb, smoothstep(0.36, 1.0, paso));
+          vec3 caja = texture2D(fotoDZ, uvDZ).rgb;
+          if (abs(uvDZ.x - 0.5) > 0.5) caja = vec3(0.0314, 0.0941, 0.1647);
+          gl_FragColor.rgb = mix(fondo, caja, smoothstep(0.36, 1.0, paso));
           // Radio en píxeles para que el cristal no se estire en horizontal.
           vec2 q = (abs(vMapUv - 0.5) - 0.5) * marcoDZ.xy + marcoDZ.z;
-          float maskDZ = 1.0 - smoothstep(-1.0, 0.0, length(max(q, 0.0)) - marcoDZ.z);
+          float distancia = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - marcoDZ.z;
+          float maskDZ = 1.0 - smoothstep(-1.0, 0.0, distancia);
           gl_FragColor.a = mix(gl_FragColor.a, maskDZ, mezclaDZ);
         `);
     }
     function abrirPantalla() {
       var abrir = Number(escena.style.getPropertyValue('--dz-expand'));
+      var avance = Number(escena.style.getPropertyValue('--dz-growth'));
       var mostrar = Number(escena.style.getPropertyValue('--dz-reveal'));
       var zoom = Number(escena.style.getPropertyValue('--phone-zoom')) || 1;
       var ancho = Number(escena.style.getPropertyValue('--dz-output-width'));
       var alto = Number(escena.style.getPropertyValue('--dz-output-height'));
       var px = H * zoom / (2 * tanF * (hh / tanF - pantalla.position.z));
       if (!ancho || !alto) return;
-      var w = 1.62 + (ancho / px - 1.62) * abrir;
-      var h = 3.4 + (alto / px - 3.4) * abrir;
+      // Interpolar dimensiones proyectadas, no el tamaño del objeto en 3D.
+      // Durante la apertura ambos ejes y la escala de la textura solo crecen.
+      var inicio = px / zoom;
+      var altoInicial = Math.min(3.4 * inicio, alto);
+      var altoPx = altoInicial + (alto - altoInicial) * avance;
+      var vertical = Math.min(ancho, altoPx * 1.62 / 3.4);
+      var anchoPx = vertical + (ancho - vertical) * abrir;
+      var w = anchoPx / px, h = altoPx / px;
       pantalla.scale.set(w / 1.62, h / 3.4, 1);
       // El bisel se abre con el cristal y se afina hacia el marco de la caja.
-      var margen = 1 - abrir;
+      var margen = (1 - avance) * inicio / px;
       telCuerpo.scale.set((w + .53 * margen) / 2.15, (h + .55 * margen) / 3.95, 1);
       mezclaDZ.value = mostrar;
-      marcoDZ.value.set(w * px, h * px, (1 - abrir) * .20 * px + abrir * radioDZ);
-      var proporcion = w / h / aspectoDZ;
-      recorteDZ.value.set(Math.min(1, proporcion), Math.min(1, 1 / proporcion));
+      marcoDZ.value.set(w * px, h * px, margen * .20 * px + abrir * radioDZ);
+      // En ventanas panorámicas detener el aumento antes de cortar el total.
+      var limite = Number(escena.style.getPropertyValue('--dz-photo-limit'));
+      var anchoFoto = Math.min(limite, Math.max(anchoPx, altoPx * aspectoDZ));
+      recorteDZ.value.set(anchoPx / anchoFoto, altoPx * aspectoDZ / anchoFoto);
       yG.scale.setScalar(Math.max(.001, 1 - mostrar * 2));
       yG.visible = mostrar < .5;
       telSombra.material.opacity *= 1 - abrir;

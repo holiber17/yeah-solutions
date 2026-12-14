@@ -34,24 +34,25 @@
   function draw() {
     frame = 0;
     if (!geometry) return;
-    const { headerHeight, approach, travel, width, initialWidth, initialHeight, finalHeight, dx, dy, aperture } = geometry;
+    const { headerHeight, approach, travel, width, finalHeight, dx, dy, aperture } = geometry;
     const distance = headerHeight - sequence.getBoundingClientRect().top;
     const phase = distance / approach;
     const move = smoothStep(phase / .62);
-    const reveal = smoothStep((phase - .39) / .23);
-    const expand = smoothStep((phase - .51) / .41);
+    const reveal = smoothStep((phase - .31) / .22);
+    const expand = smoothStep((phase - .43) / .54);
     const copy = 1 - smoothStep(phase / .34);
     const controls = smoothStep((phase - .88) / .12);
-    const handoff = smoothStep((phase - .92) / .07);
-    const zoom = 1 + (geometry.mobile ? 1.88 : 1.62) * smoothStep(phase / .82);
-    const cameraZoom = 1 + (geometry.mobile ? .58 : .46) * smoothStep(phase / .64);
+    const handoff = smoothStep((phase - .95) / .05);
+    const growth = smoothStep(phase / .97);
+    const zoom = 1 + (geometry.maxZoom - 1) * growth;
+    const cameraZoom = 1 + (geometry.mobile ? .58 : .46) * growth;
     const style = sequence.style;
     style.setProperty('--copy-opacity', copy);
     style.setProperty('--copy-shift', -36 * (1 - copy) + 'px');
     style.setProperty('--phone-transform', `translate3d(${dx * move}px,${dy * move}px,0)`);
     phone.style.setProperty('--camera-zoom', cameraZoom);
     phone.style.setProperty('--phone-zoom', zoom);
-    phone.style.setProperty('--approach', smoothStep(phase / .4));
+    phone.style.setProperty('--approach', smoothStep(phase / .32));
     style.setProperty('--controls-opacity', controls);
     // La proyección y la vista DOM comparten centro y tamaño al entregar el plano.
     const inScene = phone.classList.contains('dz-texture');
@@ -61,34 +62,32 @@
     style.setProperty('--screen-opacity', inScene ? handoff : reveal);
     phone.style.setProperty('--dz-reveal', reveal);
     phone.style.setProperty('--dz-expand', expand);
+    phone.style.setProperty('--dz-growth', growth);
     if (!inScene) {
       // Sin WebGL, abrir la misma foto a partir de la pantalla del teléfono plano.
       const remaining = 1 - expand;
-      const fit = Math.min(1, aperture * zoom * 1.9 / initialHeight);
+      const fit = Math.min(1, aperture * zoom * 1.9 / finalHeight);
       const screenScale = fit + (1 - fit) * expand;
-      const inset = Math.max(0, initialWidth - aperture * zoom / screenScale) * remaining / 2;
+      const inset = Math.max(0, width - aperture * zoom / screenScale) * remaining / 2;
       style.setProperty('--screen-clip', `inset(0 ${inset}px round ${18 * remaining}px)`);
       style.setProperty('--screen-transform', `translate3d(${dx * (move - 1)}px,${dy * (move - 1)}px,0) scale(${screenScale})`);
     }
     hero.inert = copy < .25;
     tour.inert = controls < .25;
     skip.hidden = copy >= .25 || controls >= .25;
-    const eased = smoothStep((distance - geometry.ticketStart) / travel);
-    const frameWidth = initialWidth + (width - initialWidth) * eased;
-    const height = initialHeight + (finalHeight - initialHeight) * eased;
+    const eased = smoothStep((distance - approach) / travel);
     const base = width / imageWidth;
-    const initialScale = initialWidth / width;
     const finalScale = Math.min(width / focus.width, finalHeight / focus.height) / base;
+    const initialScale = Math.min(finalScale, Math.max(1, finalHeight / (imageHeight * base)));
     const scale = initialScale + (finalScale - initialScale) * eased;
     const targetX = ticket.left + ticket.width / 2;
     const targetY = ticket.top + ticket.height / 2;
 
     const centerX = imageWidth / 2 + (targetX - imageWidth / 2) * eased;
     const centerY = imageHeight / 2 + (targetY - imageHeight / 2) * eased;
-    const x = frameWidth / 2 - centerX * base * scale;
-    const y = height / 2 - centerY * base * scale;
-    tour.style.setProperty('--dz-frame-width', `${frameWidth}px`);
-    tour.style.setProperty('--dz-frame-height', `${height}px`);
+    const x = width / 2 - centerX * base * scale;
+    const y = finalHeight / 2 - centerY * base * scale;
+
     tour.style.setProperty('--dz-transform', `translate3d(${x}px,${y}px,0) scale(${scale})`);
   }
 
@@ -99,18 +98,13 @@
   function measure() {
     const top = Math.ceil(header.getBoundingClientRect().height) + 12;
     const headerHeight = top - 12;
-    const width = tour.clientWidth;
+    const width = sequence.clientWidth;
     const viewportHeight = window.innerHeight;
     // En escritorio los controles comparten fila debajo de la captura.
     const controlsHeight = desktop.matches
       ? Math.max(toolbar.offsetHeight, caption.offsetHeight)
       : toolbar.offsetHeight + caption.offsetHeight;
     const available = Math.min(desktop.matches ? 1080 : 620, viewportHeight - top - controlsHeight - 8);
-    // La caja sigue al teléfono. Se encuadra cuando alcanza la cabecera fija.
-    const openingRoom = Math.max(1, available);
-    const initialHeight = Math.min(openingRoom, width * imageHeight / imageWidth);
-    const initialWidth = initialHeight * imageWidth / imageHeight;
-    tour.style.setProperty('--dz-opening-width', `${initialWidth}px`);
 
     if (reducedMotion.matches || pause.getAttribute('aria-pressed') === 'true' || available < 240) {
       geometry = null;
@@ -118,21 +112,26 @@
       phone.style.removeProperty('--approach');
       phone.style.removeProperty('--dz-reveal');
       phone.style.removeProperty('--dz-expand');
+      phone.style.removeProperty('--dz-growth');
       phone.style.removeProperty('--camera-zoom');
       phone.style.removeProperty('--phone-zoom');
       hero.inert = tour.inert = false;
       skip.hidden = true;
       tour.removeAttribute('data-motion');
+      const staticWidth = Math.min(tour.clientWidth, Math.max(1, available) * imageWidth / imageHeight);
+      tour.style.setProperty('--dz-opening-width', staticWidth + 'px');
       staticTicket.hidden = false;
       return;
     }
 
     const finalHeight = Math.min(available, width * focus.height / focus.width);
+    const maxPhotoWidth = finalHeight * imageWidth / focus.height;
+    // El cristal llega a los bordes del navegador. En el visor se recorta
+    // el excedente de la foto, sin reducir su escala al pasar al detalle.
     const travel = Math.round(Math.max(280, Math.min(510, viewportHeight * .56)));
     const approach = Math.round(Math.min(980, Math.max(465, viewportHeight * 1.04)));
-    const ticketStart = Math.round(approach * 1.09);
     sequence.style.setProperty('--header-height', headerHeight + 'px');
-    sequence.style.setProperty('--dz-travel', (ticketStart + travel) + 'px');
+    sequence.style.setProperty('--dz-travel', (approach + travel) + 'px');
     sequence.setAttribute('data-motion', '');
     staticTicket.hidden = true;
     tour.style.setProperty('--dz-image-width', `${width}px`);
@@ -140,14 +139,18 @@
     tour.style.setProperty('--dz-controls-height', `${controlsHeight}px`);
 
     tour.setAttribute('data-motion', '');
-    phone.style.setProperty('--dz-output-width', initialWidth);
-    phone.style.setProperty('--dz-output-height', initialHeight);
+    phone.style.setProperty('--dz-output-width', width);
+    phone.style.setProperty('--dz-photo-limit', maxPhotoWidth);
+    phone.style.setProperty('--dz-output-height', finalHeight);
     const dx = hero.clientWidth / 2 - phone.offsetLeft - phone.offsetWidth / 2;
     const centerY = tour.offsetTop + (desktop.matches ? 0 : toolbar.offsetHeight) + finalHeight / 2;
     const dy = centerY - phone.offsetTop - phone.offsetHeight / 2;
     const mobile = matchMedia('(max-width: 860px)').matches;
-    const aperture = phone.querySelector(".telefono").offsetWidth * .65 || phone.clientHeight * .25;
-    geometry = { mobile, headerHeight, approach, ticketStart, travel, width, initialWidth, initialHeight, finalHeight, dx, dy, aperture };
+    // Reservar suficiente lienzo incluso en ventanas muy anchas.
+    const maxZoom = Math.max(mobile ? 2.88 : 2.62,
+      (mobile ? 1.58 : 1.46) * width / (phone.clientWidth * 1.1));
+    const aperture = phone.querySelector('.telefono').offsetWidth * .65 || phone.clientHeight * .25;
+    geometry = { maxZoom, mobile, headerHeight, approach, travel, width, finalHeight, dx, dy, aperture };
     cancelAnimationFrame(frame);
     draw();
   }
