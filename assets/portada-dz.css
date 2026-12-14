@@ -1,3 +1,13 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: optional;
+  src: url("schibsted-grotesk-latin.woff2") format("woff2");
+}
+
+.dz-loading :is(.dz-tour, .dz-demo-band) { visibility: hidden; }
+
 .dz-portada,
 .dz-demo-band {
   --marfil: #faf6ed;
@@ -35,7 +45,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 4px 14px;
-  margin: clamp(14px, 2.5svh, 28px) 0 9px;
+  min-height: 46px;
+  padding: 0 0 5px;
 }
 
 .dz-scene-head p {
@@ -52,9 +63,12 @@
   margin: 0;
 }
 
-html:has(#pausa[aria-pressed="true"]) {
+html:has(#pausa[aria-pressed="true"]),
+html:has(#demo-dz:target) {
   scroll-behavior: auto;
 }
+
+.dz-tour { margin-top: clamp(12px, 2svh, 22px); }
 
 .dz-sticky {
   margin: 0;
@@ -76,21 +90,53 @@ html:has(#pausa[aria-pressed="true"]) {
 }
 
 .dz-sticky figcaption {
-  padding-top: 9px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-height: 44px;
   color: var(--tinta-2);
   font-size: .8rem;
 }
 
+.dz-skip-demo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.dz-static-ticket { margin-top: 7px; }
+.dz-static-ticket summary { min-height: 44px; padding-block: 9px; cursor: pointer; font-weight: 700; }
+.dz-ticket-detail {
+  position: relative;
+  width: min(100%, 516px);
+  aspect-ratio: var(--dz-detail-aspect);
+  margin: 8px auto 0;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--borde-sutil);
+  border-radius: 12px;
+}
+.dz-ticket-detail img {
+  position: absolute;
+  width: var(--dz-detail-width);
+  max-width: none;
+  left: var(--dz-detail-left);
+  top: var(--dz-detail-top);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .dz-tour[data-motion] {
-    --dz-caption-room: 54px;
-    min-height: calc(var(--dz-stage-height) + var(--dz-caption-room) + var(--dz-travel));
+    min-height: calc(var(--dz-stage-height) + var(--dz-controls-height) + var(--dz-travel));
   }
 
   .dz-tour[data-motion] .dz-sticky {
     position: sticky;
     top: var(--dz-top);
-    min-height: calc(var(--dz-stage-height) + var(--dz-caption-room));
+    min-height: calc(var(--dz-stage-height) + var(--dz-controls-height));
   }
 
   .dz-tour[data-motion] .dz-window {
@@ -99,7 +145,7 @@ html:has(#pausa[aria-pressed="true"]) {
     height: var(--dz-frame-height);
   }
 
-  .dz-tour[data-motion] img {
+  .dz-tour[data-motion] .dz-window img {
     position: absolute;
     inset: 0 auto auto 0;
     width: var(--dz-image-width);
@@ -115,7 +161,7 @@ html:has(#pausa[aria-pressed="true"]) {
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
   align-items: start;
   gap: 22px clamp(26px, 6vw, 80px);
-  padding-block: clamp(28px, 5vw, 60px);
+  padding-block: clamp(16px, 2.8vw, 35px) clamp(28px, 5vw, 60px);
   scroll-margin-top: var(--dz-top, 80px);
 }
 
@@ -223,7 +269,7 @@ html:has(#pausa[aria-pressed="true"]) {
   .dz-intro-copy p { margin-top: 0; }
   .dz-intro-copy .acciones { margin-top: 12px; gap: 8px; }
   .dz-intro-copy .acciones a { min-height: 44px; padding-inline: 15px; font-size: .95rem; }
-  .dz-scene-head { margin-top: 10px; }
+  .dz-tour { margin-top: 10px; }
 }
 
 @media (max-width: 680px) {
@@ -252,6 +298,6 @@ html:has(#pausa[aria-pressed="true"]) {
   .dz-intro h1 { max-width: none; font-size: clamp(1.7rem, 7.5vw, 2rem); }
   .dz-intro-copy p { margin-top: 8px; font-size: .94rem; line-height: 1.4; }
   .dz-intro .acciones { margin-top: 12px; }
-  .dz-scene-head p span { display: block; font-size: .76rem; }
+  .dz-scene-head p span { display: none; }
   .dz-scene-head #pausa { font-size: .84rem; padding-inline: 8px 10px; gap: 5px; }
 }

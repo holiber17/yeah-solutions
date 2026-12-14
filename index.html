@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add("js","dz-loading")</script>
+<link rel="preload" href="assets/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/portada-dz.js" as="script">
 <link rel="stylesheet" href="assets/portada-dz.css">
-<script src="assets/portada-dz.js" defer></script>
 <title>Yeah-solutions, Caracas | Sitios, tiendas y sistemas a medida</title>
 <link rel="icon" href="logo/marca.svg" type="image/svg+xml">
 <link rel="icon" href="logo/marca-512.png" type="image/png" sizes="512x512">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>document.documentElement.classList.add("js")</script>
 <meta name="description" content="Estudio de desarrollo web en Caracas para Venezuela y Argentina. Landing desde 150 USD, tiendas online y sistemas a medida. Mira apps reales en uso y pide tu presupuesto.">
 <!-- Dominio propio: yeah-solutions.com (canonical, og:url, og:image, JSON-LD, robots.txt y sitemap.xml) -->
 <link rel="canonical" href="https://yeah-solutions.com/">
@@ -31,9 +32,6 @@
 <meta name="theme-color" content="#EDF3F8">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script>(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var base="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/";["gsap.min.js","ScrollTrigger.min.js"].forEach(function(name){var link=document.createElement("link");link.rel="preload";link.as="script";link.href=base+name;document.head.appendChild(link);});})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -482,22 +480,32 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       <p>Conectamos caja, inventario y despacho en sistemas hechos para tu negocio.</p>
       <div class="acciones">
         <a class="inflado" href="#demo-dz">Probar demo</a>
-        <a class="blando" href="#contacto">Pide tu presupuesto</a>
+        <a class="blando" href="#contacto">Cotizar proyecto</a>
       </div>
     </div>
   </div>
-  <div class="dz-scene-head">
-    <p>DZ Distribuidora <span>· Punto de venta</span></p>
-    <button class="pausa" id="pausa" type="button" aria-pressed="false"><svg class="ic-pausa" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3.4" height="12" rx="1.4" fill="currentColor"/><rect x="10.6" y="3" width="3.4" height="12" rx="1.4" fill="currentColor"/></svg><svg class="ic-play" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.6v10.8a1 1 0 0 0 1.5.86l8.6-5.4a1 1 0 0 0 0-1.72L7 2.74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Pausar animación</button>
-  </div>
   <div class="dz-tour" id="recorrido-dz">
     <figure class="dz-sticky">
+      <div class="dz-scene-head">
+        <p>DZ Distribuidora <span>· Punto de venta</span></p>
+        <button class="pausa" id="pausa" type="button" aria-pressed="false"><svg class="ic-pausa" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="3" width="3.4" height="12" rx="1.4" fill="currentColor"/><rect x="10.6" y="3" width="3.4" height="12" rx="1.4" fill="currentColor"/></svg><svg class="ic-play" viewBox="0 0 18 18" aria-hidden="true"><path d="M5.5 3.6v10.8a1 1 0 0 0 1.5.86l8.6-5.4a1 1 0 0 0 0-1.72L7 2.74a1 1 0 0 0-1.5.86z" fill="currentColor"/></svg>Pausar animación</button>
+      </div>
       <div class="dz-window">
         <img src="assets/dz-caja-ticket.webp" width="1366" height="820" fetchpriority="high"
           alt="Caja de DZ Distribuidora con el catálogo y la venta a la vista, y un comprobante de muestra que muestra el encabezado, dos productos y el total.">
       </div>
-      <figcaption>Captura de DZ Distribuidora con una venta de muestra.</figcaption>
+      <figcaption>
+        <span>Captura con datos de muestra</span>
+        <a class="dz-skip-demo" href="#demo-dz">Saltar a la demo</a>
+      </figcaption>
     </figure>
+    <details class="dz-static-ticket" hidden>
+      <summary>Ver ticket ampliado</summary>
+      <div class="dz-ticket-detail">
+        <img src="assets/dz-caja-ticket.webp" width="1366" height="820" loading="lazy"
+          alt="Comprobante no fiscal de muestra de DZ. Pollo entero, 2 kg, y un cartón de huevos. Total US$ 10,90.">
+      </div>
+    </details>
   </div>
 </div>
 
@@ -540,6 +548,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     <noscript><p>Activa JavaScript para avanzar por la demo.</p></noscript>
   </div>
 </section>
+
+<script src="assets/portada-dz.js" onerror="document.documentElement.classList.remove('dz-loading')"></script>
 
 <section id="servicios" aria-labelledby="h-serv">
   <div class="cab">

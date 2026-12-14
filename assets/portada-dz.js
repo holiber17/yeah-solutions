@@ -1,16 +1,24 @@
 (() => {
   const tour = document.querySelector('#recorrido-dz');
   const image = tour.querySelector('.dz-window img');
+  const toolbar = tour.querySelector('.dz-scene-head');
+  const caption = tour.querySelector('figcaption');
+  const staticTicket = tour.querySelector('.dz-static-ticket');
   const pause = document.querySelector('#pausa');
   const header = document.querySelector('.cabecera');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const wideOpening = matchMedia('(min-width: 1050px)');
 
-  // Área impresa del comprobante en la captura original de 1366 × 820.
-  // El margen exterior del papel puede recortarse en pantallas estrechas.
-  const ticket = { left: 544, top: 208, width: 278, height: 403 };
+  // Zona impresa, desde la marca del comprobante hasta los totales, en la
+  // captura original de 1366 × 820. El pie queda fuera del foco en móvil.
+  const ticket = { left: 544, top: 208, width: 278, height: 308 };
+  const focus = { left: ticket.left - 5, top: ticket.top - 10, width: ticket.width + 10, height: ticket.height + 20 };
   const imageWidth = Number(image.getAttribute('width'));
   const imageHeight = Number(image.getAttribute('height'));
+  tour.style.setProperty('--dz-detail-aspect', `${focus.width} / ${focus.height}`);
+  tour.style.setProperty('--dz-detail-width', `${imageWidth / focus.width * 100}%`);
+  tour.style.setProperty('--dz-detail-left', `${-focus.left / focus.width * 100}%`);
+  tour.style.setProperty('--dz-detail-top', `${-focus.top / focus.height * 100}%`);
   let geometry;
   let frame = 0;
 
@@ -24,7 +32,7 @@
     if (!geometry) return;
     const { top, travel, width, initialWidth, initialHeight, wideWidth, wideHeight, finalHeight } = geometry;
     const progress = (top - tour.getBoundingClientRect().top) / travel;
-    const widenUntil = wideWidth - initialWidth >= 24 ? .34 : 0;
+    const widenUntil = wideWidth - initialWidth >= 24 ? .29 : 0;
     const widening = widenUntil ? smoothStep(progress / widenUntil) : 0;
     const eased = smoothStep((progress - widenUntil) / (1 - widenUntil));
     // En escritorio, la pantalla completa gana espacio antes de enfocar el ticket.
@@ -34,7 +42,7 @@
     const height = overviewHeight + (finalHeight - overviewHeight) * eased;
     const base = width / imageWidth;
     const initialScale = overviewWidth / width;
-    const finalScale = Math.min(width / (ticket.width + 8), finalHeight / (ticket.height + 28)) / base;
+    const finalScale = Math.min(width / focus.width, finalHeight / focus.height) / base;
     const scale = initialScale + (finalScale - initialScale) * eased;
     const targetX = ticket.left + ticket.width / 2;
     const targetY = ticket.top + ticket.height / 2;
@@ -58,10 +66,11 @@
     document.documentElement.style.setProperty('--dz-top', `${top}px`);
     const width = tour.clientWidth;
     const viewportHeight = window.innerHeight;
-    const available = Math.min(wideOpening.matches ? 680 : 620, viewportHeight - top - 50);
+    const controlsHeight = toolbar.offsetHeight + caption.offsetHeight;
+    const available = Math.min(wideOpening.matches ? 680 : 620, viewportHeight - top - controlsHeight - 8);
     // Measure from the document start so resizing or pausing mid-scroll cannot
     // change the framing the visitor will see when they return to the top.
-    const openingTop = tour.getBoundingClientRect().top + window.scrollY;
+    const openingTop = tour.getBoundingClientRect().top + window.scrollY + toolbar.offsetHeight;
     const openingRoom = Math.max(1, viewportHeight - openingTop - 12);
     const initialHeight = Math.min(openingRoom, width * imageHeight / imageWidth);
     const initialWidth = initialHeight * imageWidth / imageHeight;
@@ -70,6 +79,7 @@
     if (reducedMotion.matches || pause.getAttribute('aria-pressed') === 'true' || available < 240) {
       geometry = null;
       tour.removeAttribute('data-motion');
+      staticTicket.hidden = false;
       return;
     }
 
@@ -77,11 +87,13 @@
       ? Math.max(initialHeight, Math.min(available, width * imageHeight / imageWidth))
       : initialHeight;
     const wideWidth = wideHeight * imageWidth / imageHeight;
-    const finalHeight = Math.min(available, Math.max(wideHeight, width * (ticket.height + 28) / (ticket.width + 8)));
-    const travel = Math.round(Math.max(260, Math.min(440, viewportHeight * .52)));
+    const finalHeight = Math.min(available, Math.max(wideHeight, width * focus.height / focus.width));
+    const travel = Math.round(Math.max(235, Math.min(398, viewportHeight * .47)));
     geometry = { top, travel, width, initialWidth, initialHeight, wideWidth, wideHeight, finalHeight };
+    staticTicket.hidden = true;
     tour.style.setProperty('--dz-image-width', `${width}px`);
     tour.style.setProperty('--dz-stage-height', `${finalHeight}px`);
+    tour.style.setProperty('--dz-controls-height', `${controlsHeight}px`);
     tour.style.setProperty('--dz-travel', `${travel}px`);
     tour.setAttribute('data-motion', '');
     cancelAnimationFrame(frame);
@@ -91,13 +103,23 @@
   window.addEventListener('scroll', queueDraw, { passive: true });
   window.addEventListener('resize', measure);
   window.addEventListener('pageshow', measure);
-  pause.addEventListener('click', measure);
+  new MutationObserver(measure).observe(pause, { attributeFilter: ['aria-pressed'] });
   reducedMotion.addEventListener('change', measure);
   const observer = new ResizeObserver(measure);
   observer.observe(header);
   observer.observe(document.querySelector('.dz-intro'));
-  observer.observe(document.querySelector('.dz-scene-head'));
+  observer.observe(toolbar);
+  observer.observe(caption);
   measure();
+  const reveal = () => {
+    measure();
+    document.documentElement.classList.remove('dz-loading');
+  };
+  if (document.fonts) {
+    Promise.race([document.fonts.ready, new Promise(resolve => setTimeout(resolve, 150))]).then(reveal);
+  } else {
+    reveal();
+  }
 
   const demo = document.querySelector('#demo-dz');
   const action = demo.querySelector('#demo-dz-accion');
