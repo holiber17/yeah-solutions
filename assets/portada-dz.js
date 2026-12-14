@@ -38,17 +38,21 @@
     const distance = headerHeight - sequence.getBoundingClientRect().top;
     const phase = distance / approach;
     const move = smoothStep(phase / .78);
-    const reveal = smoothStep((phase - .35) / .22);
-    const expand = smoothStep((phase - .52) / .48);
+    const reveal = smoothStep((phase - .38) / .18);
+    const expand = smoothStep((phase - .54) / .46);
     const copy = 1 - smoothStep(phase / .37);
     const phoneOpacity = 1 - smoothStep((phase - .61) / .27);
     const controls = smoothStep((phase - .79) / .19);
-    const zoom = 1 + 1.05 * smoothStep(phase / .92);
+    // Limitar la cámara al área útil del canvas y continuar con el marco.
+    const zoom = 1 + (geometry.mobile ? 1.24 : .94) * smoothStep(phase / .93);
+    const cameraZoom = 1 + (geometry.mobile ? .53 : .42) * smoothStep(phase / .68);
     const style = sequence.style;
     style.setProperty('--copy-opacity', copy);
     style.setProperty('--copy-shift', -36 * (1 - copy) + 'px');
     style.setProperty('--phone-opacity', phoneOpacity);
-    style.setProperty('--phone-transform', 'translate3d(' + dx * move + 'px,' + dy * move + 'px,0) scale(' + zoom + ')');
+    style.setProperty('--phone-transform', `translate3d(${dx * move}px,${dy * move}px,0)`);
+    phone.style.setProperty('--camera-zoom', cameraZoom);
+    phone.style.setProperty('--phone-zoom', zoom);
     phone.style.setProperty('--approach', smoothStep(phase / .48));
     style.setProperty('--paper-opacity', 1 - phoneOpacity);
     style.setProperty('--controls-opacity', controls);
@@ -72,9 +76,8 @@
     const scale = initialScale + (finalScale - initialScale) * eased;
     const targetX = ticket.left + ticket.width / 2;
     const targetY = ticket.top + ticket.height / 2;
-    // Mantiene la venta en curso a la vista al empezar a acercar la cámara.
-    const pan = 164 * eased * (1 - eased) ** 2;
-    const centerX = imageWidth / 2 + (targetX - imageWidth / 2) * eased + pan;
+
+    const centerX = imageWidth / 2 + (targetX - imageWidth / 2) * eased;
     const centerY = imageHeight / 2 + (targetY - imageHeight / 2) * eased;
     const x = frameWidth / 2 - centerX * base * scale;
     const y = height / 2 - centerY * base * scale;
@@ -107,6 +110,8 @@
       geometry = null;
       sequence.removeAttribute('data-motion');
       phone.style.removeProperty('--approach');
+      phone.style.removeProperty('--camera-zoom');
+      phone.style.removeProperty('--phone-zoom');
       hero.inert = tour.inert = false;
       skip.hidden = true;
       tour.removeAttribute('data-motion');
@@ -115,7 +120,7 @@
     }
 
     const finalHeight = Math.min(available, width * focus.height / focus.width);
-    const travel = Math.round(Math.max(235, Math.min(398, viewportHeight * .47)));
+    const travel = Math.round(Math.max(280, Math.min(510, viewportHeight * .56)));
     const approach = Math.round(Math.min(830, Math.max(395, viewportHeight * .88)));
     const ticketStart = Math.round(approach * 1.09);
     sequence.style.setProperty('--header-height', headerHeight + 'px');
@@ -130,8 +135,9 @@
     const dx = hero.clientWidth / 2 - phone.offsetLeft - phone.offsetWidth / 2;
     const centerY = tour.offsetTop + (desktop.matches ? 0 : toolbar.offsetHeight) + finalHeight / 2;
     const dy = centerY - phone.offsetTop - phone.offsetHeight / 2;
-    const aperture = Math.min(phone.clientHeight * .245, initialWidth * .27);
-    geometry = { headerHeight, approach, ticketStart, travel, width, initialWidth, initialHeight, finalHeight, dx, dy, aperture };
+    const mobile = matchMedia('(max-width: 860px)').matches;
+    const aperture = Math.min(phone.clientHeight * (mobile ? .26 : .29), initialWidth * .29);
+    geometry = { mobile, headerHeight, approach, ticketStart, travel, width, initialWidth, initialHeight, finalHeight, dx, dy, aperture };
     cancelAnimationFrame(frame);
     draw();
   }

@@ -250,9 +250,12 @@ html:not(.js) .app-cuerpo{border-radius:30%;background:var(--celeste)}html:not(.
 html:not(.js) .app[data-app="licoradar"] .app-cuerpo{background:var(--coral)}html:not(.js) .app[data-app="licoapp"] .app-cuerpo{background:var(--manteca)}
 .app-cuerpo{display:block;width:100%;aspect-ratio:1}
 /* Hero 3D: el canvas pinta; los enlaces siguen encima, invisibles salvo su nombre */
+/* Primer fotograma renderizado con la misma cámara, antes de compilar WebGL. */
+.tel-inicio img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:116%;width:auto;max-width:none;pointer-events:none}
+.escena:is(.cine,.plano) .tel-inicio, .escena:not(.plano) :is(.piso,.sombra.tel){display:none}
 .escena canvas.cine-cv{position:absolute;left:-6%;top:-8%;width:112%;height:116%;z-index:0;pointer-events:none;opacity:0}
 .escena.cine .telefono,.escena.cine .sombra.tel,.escena.cine .piso,.escena.cine .tel-burbuja{display:none}
-.escena.cine .app{z-index:2;will-change:transform,opacity}
+.escena.cine .app{grid-template-columns:minmax(0,1fr);z-index:2;will-change:transform,opacity}
 .escena.cine .app-cuerpo{visibility:hidden}
 .escena.cine .app-nombre{transform:translateY(4px)}
 .tel-burbuja{position:absolute;z-index:3;left:50%;top:6%;opacity:0;transition:opacity .25s ease;transform:translateX(-50%)}
@@ -525,8 +528,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   .hero h1{font-size:clamp(1.85rem,8vw,3.75rem)}
 }
 @media (max-width:440px) and (max-height:660px){
-  .hero .escena{height:clamp(288px,54svh,340px)}
-  .hero .telefono{width:140px}
+  .hero .escena{height:clamp(244px,calc(100svh - 292px),334px)}
+  .hero .pista,.hero .lead{display:none}
+  .hero .pausa{margin-top:2px;justify-self:center}
+  .hero .app-nombre{font-size:.72rem;padding:2px 7px}
+  .hero .telefono{width:clamp(114px,21svh,140px)}
 }
 </style>
 </head>
@@ -568,6 +574,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   </div>
 
   <div class="escena" id="escena">
+    <picture class="tel-inicio" aria-hidden="true">
+      <source media="(max-width: 860px)" srcset="assets/telefono-movil.webp">
+      <img src="assets/telefono-escritorio.webp" fetchpriority="high" alt="">
+    </picture>
     <span class="piso" aria-hidden="true"></span>
     <span class="sombra tel" id="sombra-tel" aria-hidden="true"></span>
     <span class="burbuja clara tel-burbuja" id="tel-burbuja" aria-hidden="true">¡Yeah!</span>
@@ -1826,7 +1836,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     montar(yEl, 'y', false, 0.5);
     apps.forEach(function (a) { montar($('.app-cuerpo', a), 'app_' + a.dataset.app, false, 0.5); });
     var mios = montados.slice(desde), listo = false;
-    var cuerpo = new Cuerpo(tel, { base: 'translate(-50%,-52%) ', inc: 10, amp: 7, respira: 0.008, k: 300, c: 13, g: 1500 });
+    var cuerpo = new Cuerpo(tel, { base: 'translate(-50%,-52%) ', inc: 4, amp: 0, respira: 0, k: 300, c: 13, g: 1500 });
     var Y = { y: REDUCIDO ? 34 : 0, v: 0, v0: 300, x: 0, vx: 0, q: new Muelle(430, 13), giro: new Muelle(60, 11), meta: 0 };
     var HOGAR = {
       ancho: { dientico: [-0.34, -0.25], kondo: [0.31, -0.31], licoradar: [-0.35, 0.21], licoapp: [0.33, 0.17] },
@@ -1848,19 +1858,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
         bolas.forEach(function (b) { b.x = b.hx; b.y = b.hy; b.vx = b.vy = 0; });
         t.leer(); t.paso(reloj, 0);
       }
-    }
-    /* alturas de caída: la Y desde 0,6 del alto de la escena; en una columna,
-       ni el teléfono ni la Y pasan por encima de lo que está arriba */
-    function caidas() {
-      var tAlto = 160, yAlto = 0.6 * dim.h;
-      if (window.innerWidth <= 860) {
-        var er = escena.getBoundingClientRect(), arriba = Math.max.apply(null, $$('.acciones', $('#arriba')).map(function (e) { return e.getBoundingClientRect().bottom; })) + 8;
-        var telTop = er.top + dim.h / 2 - 0.52 * dim.th;
-        var yTop = telTop + 0.251 * dim.th + yEl.offsetHeight * 0.2;
-        tAlto = clamp(telTop - arriba, 0, 160);
-        yAlto = clamp(yTop - arriba - tAlto, 0, yAlto);
-      }
-      return [tAlto, yAlto];
     }
     medir();
     window.addEventListener('resize', medir);
@@ -1901,11 +1898,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
         som.style.transform = 'translate(-50%,' + f2(dim.th * 0.48 - 4) + 'px) translateY(-50%) scale(' + (ks * (1 + cuerpo.q.x * 0.3)).toFixed(3) + ',' + ks.toFixed(3) + ')';
         som.style.opacity = (0.55 + 0.45 * ks).toFixed(3);
         /* la Y: globo que rebota sobre su baldosa */
-        if (te > 0.5 || REDUCIDO) {
+        if (Y.y > 0 || Y.v > 0) {
           Y.v -= g * dt; Y.y += Y.v * dt;
           if (Y.y <= 0 && Y.v < 0) {
             var imp = -Y.v; Y.y = 0;
-            Y.v = Y.v0 * (0.95 + Math.random() * 0.1);
+            Y.v = imp > 50 ? imp * 0.42 : 0;
             Y.q.v += clamp(imp / Y.v0, 0.4, 2.4) * 4.6;
             cuerpo.golpe(0.45 * clamp(imp / Y.v0, 0.5, 2));
           }
@@ -1984,8 +1981,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       listo = true;
       medir();
       if (REDUCIDO) cuerpo.vivo = 0;
-      else { var c = caidas(); cuerpo.hy = c[0]; Y.y = c[1]; }
-      tel.style.transition = 'opacity .4s ease'; tel.style.opacity = '1';
+      escena.classList.add('plano');
+      tel.style.opacity = '1';
       if (REDUCIDO) bolas.forEach(function (b) { b.el.style.opacity = 1; });
       t.leer();
       if (REDUCIDO) t.paso(0, 0); else if (PAUSADO) t.quieto();
@@ -2087,47 +2084,31 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
   ]) : null;
   if (cargaCine) cargaCine.catch(function () {});
 
-  /* el hero inflable se muestra siempre primero; el 3D lo reemplaza con un fundido cuando está listo */
+  // Una sola entrada. Si la descarga tarda, conservar la alternativa local.
   var heroPlanoT = null;
-  function heroPlano() { if (!heroPlanoT) heroPlanoT = Hero(); return heroPlanoT; }
-  function soltarPlano(escena, gsap) {
-    var i = activos.indexOf(heroPlanoT); if (i >= 0) activos.splice(i, 1);
-    ioVista.unobserve(escena);
-    var piezas = $$('.telefono, .sombra.tel, .piso, .tel-burbuja, .app-cuerpo', escena);
-    /* si el inflable todavía no se ve (el 3D llegó primero), se cambia sin fundido */
-    if (parseFloat(getComputedStyle($('.telefono', escena)).opacity) < 0.5) { escena.classList.add('cine'); return; }
-    gsap.to(piezas, { opacity: 0, duration: 0.35, ease: 'power1.in', onComplete: function () {
-      escena.classList.add('cine');
-      piezas.forEach(function (e) { e.style.opacity = '1'; });
-    } });
-  }
-  function volverPlano(escena) {
-    escena.classList.remove('cine');
-    if (heroPlanoT && activos.indexOf(heroPlanoT) < 0) { registrar(heroPlanoT, escena); arrancar(); }
-  }
+  function heroPlano() { if (!heroPlanoT) heroPlanoT = Hero(); }
   function HeroCine() {
     var escena = $('#escena');
-    heroPlano();
-    if (!cargaCine) { Movimiento.cargar(); return; }
-    var t0 = performance.now();
+    if (!cargaCine) { heroPlano(); Movimiento.cargar().catch(function () {}); return; }
+    var espera = setTimeout(heroPlano, 3000);
     Promise.all([
       cargaCine,
       Movimiento.cargar(),
       document.fonts ? Promise.all([document.fonts.load('800 54px "Schibsted Grotesk"'), document.fonts.load('700 40px "Schibsted Grotesk"')]).catch(function () {}) : null
     ]).then(function (m) {
-      /* si tardó demasiado, mejor no cambiar el hero delante de la persona */
-      if (performance.now() - t0 > 8000) { console.warn('Hero 3D: tardó más de 8 s, se queda el inflable'); return; }
+      clearTimeout(espera);
+      if (heroPlanoT || REDUCIDO) { heroPlano(); return; }
       var mods = m[0];
       Movimiento.registrar({
         nombre: 'hero3d',
         iniciar: function (gsap) {
-          try { return EscenaCine(escena, mods[0], mods[1].RoundedBoxGeometry, mods[2].RoomEnvironment, gsap, function () { soltarPlano(escena, gsap); }); }
-          catch (err) { console.warn('Hero 3D: se usa el respaldo', err); volverPlano(escena); return {}; }
+          try { return EscenaCine(escena, mods[0], mods[1].RoundedBoxGeometry, mods[2].RoomEnvironment, gsap, function () { escena.classList.add('cine'); }); }
+          catch (err) { console.warn('Hero 3D: se usa el respaldo', err); heroPlano(); return {}; }
         },
         /* si se apaga por movimiento reducido, vuelve el inflable y el 3D no regresa encima */
-        alApagar: function () { if (REDUCIDO) this.bloqueado = true; volverPlano(escena); }
+        alApagar: function () { if (REDUCIDO) { this.bloqueado = true; heroPlano(); } }
       });
-    }).catch(function (err) { console.warn('Hero 3D: no cargó, se queda el inflable', err); });
+    }).catch(function (err) { clearTimeout(espera); heroPlano(); console.warn('Hero 3D: no cargó, se queda el inflable', err); });
   }
 
   function EscenaCine(escena, THREE, RBox, RoomEnv, gsap, alEstar) {
@@ -2182,6 +2163,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     var tel = new THREE.Group(); scene.add(tel); var telSombra = sombra();
     var telCuerpo = new THREE.Mesh(new RBox(2.15, 3.95, 0.62, SEG, 0.27), vinilo(0x0F2537, { roughness: 0.3 }));
     telCuerpo.castShadow = true; tel.add(telCuerpo);
+    // Reflejo cálido localizado en el bisel, en coordenadas del dispositivo.
+    var borde = new THREE.PointLight(0xffe1a6, 0, 1.9, 2);
+    tel.add(borde);
     function rrect(x, c, y, w, h, r) { x.beginPath(); x.roundRect(c, y, w, h, r); x.fill(); }
     function pantallaCanvas() {
       var W = 512, H = 1075, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
@@ -2284,16 +2268,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       var caja = new THREE.Mesh(cajaGeo, vinilo(d.col)); caja.castShadow = true; pivote.add(caja);
       GLIFO[el.dataset.app](pivote); g.add(pivote); scene.add(g); var so = sombra();
       el.style.opacity = 0;
-      return { el: el, g: g, so: so, lado: 0, d: d, base: new THREE.Vector3(), esc: 1, hover: { v: 0 }, intro: { s: 0, z: -5, ry: -2.6 }, zoom: { v: 0 }, retro: { v: 0 }, empuje: { v: 0 }, i: i };
+      return { el: el, g: g, so: so, lado: 0, d: d, base: new THREE.Vector3(), esc: 1, hover: { v: 0 }, intro: { s: 0.55, z: -1.15, ry: -0.16 }, zoom: { v: 0 }, retro: { v: 0 }, empuje: { v: 0 }, i: i };
     });
 
     /* ---------- medidas: el teléfono ocupa ~70 % del alto; las apps, sus sitios de siempre ---------- */
     var W = 1, H = 1, hh = 3, hw = 3, tanF = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
     function medir() {
+      movil = matchMedia('(max-width: 860px)').matches;
       W = cv.clientWidth; H = cv.clientHeight; var He = escena.clientHeight || H;
       renderer.setSize(W, H, false);
       cam.aspect = W / H;
-      hh = 3.95 / (movil ? 0.62 : 0.7) / 2 * (H / He);
+      hh = 3.95 / (movil ? 0.68 : 0.73) / 2 * (H / He);
       cam.position.z = hh / tanF; hw = hh * cam.aspect;
       cam.updateProjectionMatrix();
       var kx = (escena.clientWidth || W) / W, ky = He / H;
@@ -2304,8 +2289,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     var tRes = 0; escuchar(window, 'resize', function () { cancelAnimationFrame(tRes); tRes = requestAnimationFrame(function () { medir(); if (!activo) pintar(); }); });
 
     /* ---------- estado y movimiento ---------- */
+    var secuencia = escena.closest('.dz-sequence');
     var t = 0, mx = 0, my = 0;
-    var intro = { tel: { y: -1.1, s: 0.82, rx: 0.32, ry: -0.45 }, yAlto: 3.2, op: 0 };
+    var intro = { giro: 0, op: 0 };
     var golpeT = { sq: 0, salto: 0, giro: 0 };
     var v = new THREE.Vector3(), objetivo = new THREE.Vector3();
     var ray = new THREE.Raycaster(), nd = new THREE.Vector2(), sobreTel = false;
@@ -2313,32 +2299,33 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     function actualizar(dt) {
       t += dt;
       var r = escena.getBoundingClientRect();
-      var tmx, tmy;
-      if (P.activo && !tactil && P.y > r.top - 120 && P.y < r.bottom + 120) {
-        tmx = clamp((P.x - r.left - r.width / 2) / (r.width / 2), -1.4, 1.4); tmy = clamp((P.y - r.top - r.height / 2) / (r.height / 2), -1.4, 1.4);
-      } else { tmx = Math.sin(t * 0.3) * 0.3; tmy = Math.cos(t * 0.23) * 0.18; }
-      var e = 1 - Math.exp(-dt * 6); mx += (tmx - mx) * e; my += (tmy - my) * e;
-      var sp = Number(escena.style.getPropertyValue("--approach"));
+      var sp = Number(escena.style.getPropertyValue('--approach'));
+      var giro = intro.giro + (1 - intro.giro) * sp;
+      var manoActiva = P.activo && !tactil && P.x >= r.left && P.x <= r.right && P.y >= r.top && P.y <= r.bottom;
+      var e = 1 - Math.exp(-dt * 7);
+      mx += ((manoActiva ? 2 * (P.x - r.left) / r.width - 1 : 0) - mx) * e;
+      my += ((manoActiva ? 2 * (P.y - r.top) / r.height - 1 : 0) - my) * e;
+      // El plano de la pantalla está a 0.312 del centro del teléfono.
+      var aumento = Number(escena.style.getPropertyValue('--camera-zoom')) || 1;
+      cam.position.z = 0.312 + (hh / tanF - 0.312) / aumento;
+      cam.updateMatrixWorld();
+      luz.position.set(-4 + mx * 2, 6 - my, 8);
+      borde.position.set(1.24, 2.35 - 4.7 * giro, 0.61);
+      borde.intensity = 2.6 * Math.sin(Math.PI * giro);
 
-      cam.position.x = mx * 0.6 * (1 - sp); cam.position.y = -my * 0.38 * (1 - sp); cam.lookAt(0, 0, 0);
-      luz.position.set(-4 + mx * 3, 6 - my * 2, 8);
-      contra.intensity = 22 + Math.sin(t * 0.8) * 4;
-
-      /* el teléfono flota, se inclina hacia la mano y, al bajar, se orienta de frente */
       var retroG = 0; apps.forEach(function (a) { retroG = Math.max(retroG, a.retro.v); });
-      var sq = golpeT.sq;
-      tel.position.set(0, (intro.tel.y + Math.sin(t * 1.05) * 0.06) * (1 - sp), -retroG * 2.2);
-      tel.rotation.set((my * 0.19 + intro.tel.rx) * (1 - sp), (mx * 0.31 + intro.tel.ry) * (1 - sp), Math.sin(t * 0.7) * 0.015 * (1 - sp));
-      var ts = intro.tel.s * (1 - retroG * 0.25);
+      var sq = golpeT.sq, libre = giro * (1 - sp);
+      tel.position.set(0, -0.12 * (1 - giro), -retroG * 2.2);
+      tel.rotation.set(0.06 * (1 - giro) + my * 0.045 * libre,
+        -(movil ? 0.5 : 0.62) * (1 - giro) + mx * 0.085 * libre, 0);
+      var ts = (0.96 + 0.04 * giro) * (1 - retroG * 0.25);
       tel.scale.set(ts * (1 + sq * 0.6), ts * (1 - sq), ts);
       telSombra.position.set(tel.position.x + 0.25, tel.position.y - 0.35, tel.position.z - 0.9);
-      telSombra.scale.set(3.4 * ts, 5.2 * ts, 1); telSombra.material.opacity = 0.5 * intro.tel.s;
+      telSombra.scale.set(3.4 * ts, 5.2 * ts, 1); telSombra.material.opacity = 0.42 * ts;
 
-      /* la Y rebota sobre su baldosa y se aplasta al tocarla */
-      var fase = Math.abs(Math.sin(t * 2.7)), contacto = Math.pow(1 - fase, 6);
-      yG.position.set(Y0.x + Math.sin(t * 0.9) * 0.02, Y0.y + 0.02 + fase * 0.26 + golpeT.salto + intro.yAlto, Y0.z);
-      yG.scale.set(1 + contacto * 0.22, 1 - contacto * 0.24, 1);
-      yG.rotation.z = Math.sin(t * 1.35) * 0.12; yG.rotation.y = mx * 0.3 + golpeT.giro;
+      // La marca queda en reposo hasta que se pulsa el teléfono.
+      yG.position.set(Y0.x, Y0.y + 0.025 + golpeT.salto, Y0.z);
+      yG.rotation.y = golpeT.giro;
 
       apps.forEach(function (a) {
         var b = a.base, f = a.d.fase, h = a.hover.v, dx = Math.sign(b.x) || 1, dy = Math.sign(b.y) || 1;
@@ -2346,9 +2333,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
         var ox = b.x * co - b.z * si, oz = b.x * si + b.z * co;
         var px = ox + Math.sin(t * 0.7 + f) * 0.09 + dx * a.empuje.v * 0.7;
         var py = b.y * (1 - sp * 0.25) + sp * 0.5 + Math.cos(t * 0.9 + f) * 0.11 + dy * a.empuje.v * 0.4;
-        var apertura = Math.min(1, a.intro.s);
-        px *= (0.22 + 0.78 * apertura) * (1 + sp * 0.6);
-        py *= 0.15 + 0.85 * apertura;
+        px *= 1 + sp * 0.34;
         var pz = oz + h * 0.85 + a.intro.z - a.retro.v * 3.5;
         /* foco: la elegida viene hacia la cámara */
         objetivo.set(cam.position.x * 0.9, cam.position.y * 0.9 - 0.1, cam.position.z - 7);
@@ -2359,7 +2344,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
           (-my * 0.28 + Math.sin(t * 0.8 + f) * 0.07) * gira - sp * 0.35 * dy,
           (mx * 0.38 + Math.cos(t * 0.6 + f) * 0.12) * gira + ang + a.intro.ry + a.zoom.v * Math.PI * 2,
           Math.sin(t * 0.5 + f) * 0.06 * gira);
-        a.g.scale.setScalar(Math.max(0.0001, a.esc * a.intro.s * (1 - sp) * (1 + h * 0.14) * (1 - a.retro.v * 0.6) * (1 + a.zoom.v * 0.25)));
+        a.g.scale.setScalar(Math.max(0.0001, a.esc * a.intro.s * (1 - sp) * (0.78 + h * 0.25) * (1 - a.retro.v * 0.6) * (1 + a.zoom.v * 0.25)));
         a.so.position.set(a.g.position.x + 0.14, a.g.position.y - 0.32 * a.g.scale.x, a.g.position.z - 0.55);
         a.so.scale.setScalar(1.55 * a.g.scale.x); a.so.material.opacity = 0.42 * Math.min(1, a.intro.s) * (1 - a.zoom.v);
       });
@@ -2389,7 +2374,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     var activo = false, visible = true, lentos = 0, cuadros = 0, bajo = false, medio = false;
     function cuadro(tiempo, delta) {
       /* sin tocar nada por 10 s, basta con la mitad de cuadros */
-      if (performance.now() - mano > 10000 && (medio = !medio)) return;
+      if (secuencia.hasAttribute('data-motion') && secuencia.style.getPropertyValue('--phone-opacity') === '0') return;
+      if (!Number(escena.style.getPropertyValue('--approach')) && performance.now() - mano > 10000 && (medio = !medio)) return;
       var dt = Math.min(0.05, delta / 1000);
       if (!bajo) {
         if (delta > 34) lentos++;
@@ -2454,19 +2440,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     });
 
     /* ---------- entrada ---------- */
-    /* los shaders se compilan en segundo plano (sin trabar la página); recién entonces
-       el hero inflable se desvanece y entra el 3D */
+    /* Compilar los materiales antes de iniciar el giro. */
     function entrar() {
       if (!renderer || preparado) return;
       preparado = true;
       if (alEstar) alEstar();
       actualizar(0); pintar();
-      gsap.timeline({ delay: 0.04 })
-        .to(cv, { opacity: 1, duration: 0.6, ease: 'power1.out' }, 0)
-        .to(intro.tel, { y: 0, s: 1, rx: 0, ry: 0, duration: 1.6, ease: 'expo.out' }, 0)
-        .to(intro, { yAlto: 0, duration: 1.1, ease: 'bounce.out' }, 0.55)
-        .to(apps.map(function (a) { return a.intro; }), { s: 1, z: 0, ry: 0, duration: 0.94, ease: 'back.out(1.14)', stagger: 0.095 }, 0.22)
-        .to(intro, { op: 1, duration: 0.42, ease: 'power1.out' }, 0.74);
+      cv.style.opacity = '1';
+      var entrada = gsap.timeline()
+        .to(intro, { giro: 1, duration: 0.94, ease: 'sine.inOut' }, 0.05)
+        .to(apps.map(function (a) { return a.intro; }), { s: 1, z: 0, ry: 0, duration: 0.67, ease: 'power2.out', stagger: 0.04 }, 0.22)
+        .to(intro, { op: 1, duration: 0.3 }, 0.71);
+      if (PAUSADO || Number(escena.style.getPropertyValue('--approach')) > 0) entrada.progress(1);
+      quitar.push(function () { entrada.kill(); });
       encender();
     }
     if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(scene, cam).then(entrar, entrar);
