@@ -6,12 +6,11 @@
   const phone = hero.querySelector('#escena');
   const image = tour.querySelector('.dz-window img');
   const toolbar = tour.querySelector('.dz-scene-head');
-  const caption = tour.querySelector('figcaption');
+  const captionLink = tour.querySelector('figcaption a');
   const staticTicket = tour.querySelector('.dz-static-ticket');
   const pause = document.querySelector('#pausa');
   const header = document.querySelector('.cabecera');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const desktop = matchMedia('(min-width: 760px)');
 
   // Zona impresa, desde la marca del comprobante hasta los totales, en la
   // captura original de 1366 × 820. El pie queda fuera del foco en móvil.
@@ -31,64 +30,56 @@
     return t * t * (3 - 2 * t);
   }
 
+  // El mismo recorte del WebP y la misma caja de la textura de 512 × 1075.
+  const paper = { x: 534, y: 196, width: 298, height: 426 };
+  const demo = document.querySelector('#demo-dz');
   function draw() {
     frame = 0;
     if (!geometry) return;
-    const { headerHeight, approach, travel, width, finalHeight, dx, dy, aperture } = geometry;
+    const { headerHeight, approach, travel, width, height, dx, dy, glass, paperWidth, split } = geometry;
     const distance = headerHeight - sequence.getBoundingClientRect().top;
     const phase = distance / approach;
-    const move = smoothStep(phase / .62);
-    const reveal = smoothStep((phase - .31) / .22);
-    const expand = smoothStep((phase - .43) / .54);
-    const copy = 1 - smoothStep(phase / .34);
-    const controls = smoothStep((phase - .88) / .12);
-    const handoff = smoothStep((phase - .95) / .05);
-    const growth = smoothStep(phase / .97);
-    const zoom = 1 + (geometry.maxZoom - 1) * growth;
-    const cameraZoom = 1 + (geometry.mobile ? .58 : .46) * growth;
+    const copy = 1 - smoothStep(phase / .32);
+    const move = smoothStep(phase / .7);
+    const zoomProgress = smoothStep(phase / .96);
+    const handoff = smoothStep((phase - .68) / .18);
+    const settle = smoothStep((distance - approach) / travel);
     const style = sequence.style;
+    // Una única escala para ambos ejes. La cámara apunta al centro del papel.
+    const targetZoom = paperWidth / (glass * 432 / 512);
+    const zoom = Math.pow(targetZoom, zoomProgress);
+    const screenHeight = glass * zoom * 3.4 / 1.62;
+    const offset = (390 + 216 * paper.height / paper.width) / 1075 - .5;
+    // Con el HTML ya alineado, el teléfono continúa por detrás del papel.
+    phone.style.setProperty('--clear-screen', smoothStep((phase - .86) / .04));
+    const through = 1 + smoothStep((phase - .90) / .10) * Math.max(0, width / (glass * targetZoom) * 1.16 - 1);
+    style.setProperty('--phone-transform', `translate3d(${dx * move}px,${(dy - offset * screenHeight * through) * move}px,0)`);
+    phone.style.setProperty('--camera-zoom', 1 + .17 * zoomProgress);
+    phone.style.setProperty('--phone-zoom', zoom * through);
+    phone.style.setProperty('--approach', smoothStep(phase / .26));
     style.setProperty('--copy-opacity', copy);
     style.setProperty('--copy-shift', -36 * (1 - copy) + 'px');
-    style.setProperty('--phone-transform', `translate3d(${dx * move}px,${dy * move}px,0)`);
-    phone.style.setProperty('--camera-zoom', cameraZoom);
-    phone.style.setProperty('--phone-zoom', zoom);
-    phone.style.setProperty('--approach', smoothStep(phase / .32));
-    style.setProperty('--controls-opacity', controls);
-    // La proyección y la vista DOM comparten centro y tamaño al entregar el plano.
-    const inScene = phone.classList.contains('dz-texture');
-    const exit = inScene ? smoothStep((phase - .99) / .04) : smoothStep((phase - .55) / .26);
-    style.setProperty('--phone-opacity', 1 - exit);
-    style.setProperty('--paper-opacity', smoothStep((phase - .38) / .54));
-    style.setProperty('--screen-opacity', inScene ? handoff : reveal);
-    phone.style.setProperty('--dz-reveal', reveal);
-    phone.style.setProperty('--dz-expand', expand);
-    phone.style.setProperty('--dz-growth', growth);
-    if (!inScene) {
-      // Sin WebGL, abrir la misma foto a partir de la pantalla del teléfono plano.
-      const remaining = 1 - expand;
-      const fit = Math.min(1, aperture * zoom * 1.9 / finalHeight);
-      const screenScale = fit + (1 - fit) * expand;
-      const inset = Math.max(0, width - aperture * zoom / screenScale) * remaining / 2;
-      style.setProperty('--screen-clip', `inset(0 ${inset}px round ${18 * remaining}px)`);
-      style.setProperty('--screen-transform', `translate3d(${dx * (move - 1)}px,${dy * (move - 1)}px,0) scale(${screenScale})`);
-    }
-    hero.inert = copy < .25;
-    tour.inert = controls < .25;
-    skip.hidden = copy >= .25 || controls >= .25;
-    const eased = smoothStep((distance - approach) / travel);
-    const base = width / imageWidth;
-    const finalScale = Math.min(width / focus.width, finalHeight / focus.height) / base;
-    const initialScale = Math.min(finalScale, Math.max(1, finalHeight / (imageHeight * base)));
-    const scale = initialScale + (finalScale - initialScale) * eased;
-    const targetX = ticket.left + ticket.width / 2;
-    const targetY = ticket.top + ticket.height / 2;
-
-    const centerX = imageWidth / 2 + (targetX - imageWidth / 2) * eased;
-    const centerY = imageHeight / 2 + (targetY - imageHeight / 2) * eased;
-    const x = width / 2 - centerX * base * scale;
-    const y = finalHeight / 2 - centerY * base * scale;
-
-    tour.style.setProperty('--dz-transform', `translate3d(${x}px,${y}px,0) scale(${scale})`);
+    style.setProperty('--phone-opacity', 1 - smoothStep((phase - .95) / .05));
+    style.setProperty('--screen-opacity', handoff);
+    style.setProperty('--controls-opacity', handoff);
+    const uncover = smoothStep((distance - approach - travel) / headerHeight);
+    document.documentElement.style.setProperty('--dz-nav', -headerHeight * (1 - copy) * (1 - uncover) + 'px');
+    // Tras la coincidencia 3D/HTML, desplazar el mismo papel hacia el panel.
+    const liveWidth = glass * zoom * 432 / 512;
+    const x = width / 2 + (split ? Math.min(width * .239, 322) * settle : 0);
+    const y = height / 2;
+    style.setProperty('--paper-width', liveWidth + 'px');
+    style.setProperty('--paper-x', x + 'px');
+    style.setProperty('--paper-y', y + 'px');
+    style.setProperty('--backdrop', smoothStep((phase - .94) / .06));
+    style.setProperty('--panel', smoothStep(settle / .8));
+    phone.dispatchEvent(new Event('dz-paint'));
+    demo.style.setProperty('--demo-opacity', smoothStep((settle - .22) / .65));
+    demo.style.pointerEvents = split && settle < .4 ? 'none' : '';
+    captionLink.hidden = split && settle > .8;
+    hero.inert = copy < .12;
+    tour.inert = handoff < .5;
+    skip.hidden = copy >= .12 || handoff >= .5;
   }
 
   function queueDraw() {
@@ -96,61 +87,38 @@
   }
 
   function measure() {
-    const top = Math.ceil(header.getBoundingClientRect().height) + 12;
-    const headerHeight = top - 12;
+    const headerHeight = Math.ceil(header.getBoundingClientRect().height);
     const width = sequence.clientWidth;
-    const viewportHeight = window.innerHeight;
-    // En escritorio los controles comparten fila debajo de la captura.
-    const controlsHeight = desktop.matches
-      ? Math.max(toolbar.offsetHeight, caption.offsetHeight)
-      : toolbar.offsetHeight + caption.offsetHeight;
-    const available = Math.min(desktop.matches ? 1080 : 620, viewportHeight - top - controlsHeight - 8);
-
-    if (reducedMotion.matches || pause.getAttribute('aria-pressed') === 'true' || available < 240) {
+    const height = window.innerHeight;
+    const glass = Number(phone.style.getPropertyValue('--glass-width'));
+    const split = width >= 861 && height >= 530;
+    if (!glass || !phone.classList.contains('cine') || reducedMotion.matches ||
+        pause.getAttribute('aria-pressed') === 'true' || height < 435) {
       geometry = null;
+      captionLink.hidden = false;
+      demo.style.pointerEvents = '';
       sequence.removeAttribute('data-motion');
-      phone.style.removeProperty('--approach');
-      phone.style.removeProperty('--dz-reveal');
-      phone.style.removeProperty('--dz-expand');
-      phone.style.removeProperty('--dz-growth');
-      phone.style.removeProperty('--camera-zoom');
-      phone.style.removeProperty('--phone-zoom');
+      sequence.removeAttribute('data-split');
+      document.documentElement.style.removeProperty('--dz-nav');
+      for (const key of ['--approach','--camera-zoom','--phone-zoom','--clear-screen']) phone.style.removeProperty(key);
       hero.inert = tour.inert = false;
       skip.hidden = true;
       tour.removeAttribute('data-motion');
-      const staticWidth = Math.min(tour.clientWidth, Math.max(1, available) * imageWidth / imageHeight);
-      tour.style.setProperty('--dz-opening-width', staticWidth + 'px');
       staticTicket.hidden = false;
       return;
     }
-
-    const finalHeight = Math.min(available, width * focus.height / focus.width);
-    const maxPhotoWidth = finalHeight * imageWidth / focus.height;
-    // El cristal llega a los bordes del navegador. En el visor se recorta
-    // el excedente de la foto, sin reducir su escala al pasar al detalle.
-    const travel = Math.round(Math.max(280, Math.min(510, viewportHeight * .56)));
-    const approach = Math.round(Math.min(980, Math.max(465, viewportHeight * 1.04)));
+    const approach = Math.round(Math.min(980, Math.max(465, height * 1.05)));
+    const travel = split ? Math.round(Math.min(540, height * .66)) : 62;
+    const paperWidth = Math.min(width * (split ? .40 : .94), (height - (split ? 128 : 110)) * paper.width / paper.height, 550);
     sequence.style.setProperty('--header-height', headerHeight + 'px');
     sequence.style.setProperty('--dz-travel', (approach + travel) + 'px');
     sequence.setAttribute('data-motion', '');
+    sequence.toggleAttribute('data-split', split);
     staticTicket.hidden = true;
-    tour.style.setProperty('--dz-image-width', `${width}px`);
-    tour.style.setProperty('--dz-stage-height', `${finalHeight}px`);
-    tour.style.setProperty('--dz-controls-height', `${controlsHeight}px`);
-
     tour.setAttribute('data-motion', '');
-    phone.style.setProperty('--dz-output-width', width);
-    phone.style.setProperty('--dz-photo-limit', maxPhotoWidth);
-    phone.style.setProperty('--dz-output-height', finalHeight);
-    const dx = hero.clientWidth / 2 - phone.offsetLeft - phone.offsetWidth / 2;
-    const centerY = tour.offsetTop + (desktop.matches ? 0 : toolbar.offsetHeight) + finalHeight / 2;
-    const dy = centerY - phone.offsetTop - phone.offsetHeight / 2;
-    const mobile = matchMedia('(max-width: 860px)').matches;
-    // Reservar suficiente lienzo incluso en ventanas muy anchas.
-    const maxZoom = Math.max(mobile ? 2.88 : 2.62,
-      (mobile ? 1.58 : 1.46) * width / (phone.clientWidth * 1.1));
-    const aperture = phone.querySelector('.telefono').offsetWidth * .65 || phone.clientHeight * .25;
-    geometry = { maxZoom, mobile, headerHeight, approach, travel, width, finalHeight, dx, dy, aperture };
+    const dx = width / 2 - phone.offsetLeft - phone.offsetWidth / 2;
+    const dy = height / 2 - phone.offsetTop - phone.offsetHeight / 2;
+    geometry = { headerHeight, approach, travel, width, height, dx, dy, glass, paperWidth, split };
     cancelAnimationFrame(frame);
     draw();
   }
@@ -162,7 +130,8 @@
   // del recorrido entre el modo fijo y el documento sin animación.
   let fromBox = false;
   toolbar.querySelector('#pausa-dz').addEventListener('click', () => { fromBox = true; });
-  new MutationObserver(queueDraw).observe(phone, { attributeFilter: ['class'] });
+  phone.addEventListener('dz-camera', measure);
+  new MutationObserver(measure).observe(phone, { attributeFilter: ['class'] });
   new MutationObserver(() => {
     const atBox = fromBox;
     fromBox = false;
@@ -180,7 +149,7 @@
   observer.observe(phone);
   observer.observe(hero);
   observer.observe(toolbar);
-  observer.observe(caption);
+
   measure();
   const reveal = () => {
     measure();
@@ -192,7 +161,6 @@
     reveal();
   }
 
-  const demo = document.querySelector('#demo-dz');
   const action = demo.querySelector('#demo-dz-accion');
   const announcement = demo.querySelector('#demo-dz-estado');
   const steps = [...demo.querySelectorAll('.dz-demo-steps li')];
