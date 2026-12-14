@@ -192,15 +192,18 @@ html:has(#demo-dz:target) {
   .dz-tour[data-motion] figcaption { right:3vw }
   .dz-tour[data-motion] .dz-window {
     position:absolute; left:var(--paper-x); top:var(--paper-y);
-    width:var(--paper-width); aspect-ratio:298/426;
+    width:var(--paper-width); aspect-ratio:298/var(--paper-height,426);
     transform:translate(-50%,-50%); opacity:var(--screen-opacity);
-    border-radius:3%; box-shadow:0 16px 70px #010a1870;
+    border-radius:3% 3% 0 0;
+    background:linear-gradient(115deg,#fffdf6,#f8eedb);
+    mask:linear-gradient(#000 0 0) top / 100% calc(100% - 5px) no-repeat,
+      conic-gradient(from -45deg at bottom,#000 90deg,transparent 0) bottom / 12px 6px repeat-x;
   }
   .dz-tour[data-motion] .dz-window img {
-    position:absolute; max-width:none;
+    position:absolute; max-width:none; mix-blend-mode:multiply;
     width:calc(100% * 1366 / 298);
     left:calc(-100% * 534 / 298);
-    top:calc(-100% * 196 / 426);
+    top:calc(-100% * 196 / var(--paper-height,426));
   }
 
 }
@@ -468,4 +471,8 @@ html:has(#demo-dz:target) {
 #demo-dz:focus-visible #demo-dz-accion { outline:3px solid #ffc357; outline-offset:4px }
 @media(max-width:860px) {
   .dz-demo-band#demo-dz {scroll-margin-top:calc(var(--dz-top,80px) - 18px);padding-top:26px}
+}
+
+.dz-sequence[data-split] + #demo-dz > :is(.dz-demo-copy,.dz-demo) {
+  translate:0 var(--panel-shift,0px);
 }

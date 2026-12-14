@@ -40,38 +40,49 @@
     const distance = headerHeight - sequence.getBoundingClientRect().top;
     const phase = distance / approach;
     const copy = 1 - smoothStep(phase / .32);
-    const move = smoothStep(phase / .7);
-    const zoomProgress = smoothStep(phase / .96);
-    const handoff = smoothStep((phase - .68) / .18);
+    const move = smoothStep(phase / .52);
+    const zoomProgress = smoothStep(phase / .90);
+    const handoff = smoothStep((phase - .52) / .12);
     const settle = smoothStep((distance - approach) / travel);
     const style = sequence.style;
     // Una única escala para ambos ejes. La cámara apunta al centro del papel.
-    const targetZoom = paperWidth / (glass * 432 / 512);
+    // En el primer plano conservamos el encabezado hasta el total. Al
+    // abrir la caja recuperamos el pie del papel y el ancho del panel.
+    const crop = split ? smoothStep((phase - .68) / .22) : 0;
+    const detailHeight = paper.height - 96 * crop;
+    const detailWidth = Math.min(width * (split ? .62 : .96),
+      (height - (split ? 72 : 110)) * paper.width / detailHeight);
+    const visibleHeight = paper.height - (paper.height - detailHeight) * (1 - settle);
+    const targetZoom = detailWidth / (glass * 432 / 512);
     const zoom = Math.pow(targetZoom, zoomProgress);
     const screenHeight = glass * zoom * 3.4 / 1.62;
-    const offset = (390 + 216 * paper.height / paper.width) / 1075 - .5;
-    // Con el HTML ya alineado, el teléfono continúa por detrás del papel.
-    phone.style.setProperty('--clear-screen', smoothStep((phase - .86) / .04));
-    const through = 1 + smoothStep((phase - .90) / .10) * Math.max(0, width / (glass * targetZoom) * 1.16 - 1);
-    style.setProperty('--phone-transform', `translate3d(${dx * move}px,${(dy - offset * screenHeight * through) * move}px,0)`);
+    const offset = (390 + 216 * visibleHeight / paper.width) / 1075 - .5;
+    // Mantenemos el cristal y el bisel hasta que entra el panel de cobro.
+    phone.style.setProperty('--clear-screen', smoothStep((phase - .64) / .04));
+    style.setProperty('--phone-transform', `translate3d(${dx * move}px,${(dy - offset * screenHeight) * move}px,0)`);
     phone.style.setProperty('--camera-zoom', 1 + .17 * zoomProgress);
-    phone.style.setProperty('--phone-zoom', zoom * through);
+    phone.style.setProperty('--phone-zoom', zoom);
     phone.style.setProperty('--approach', smoothStep(phase / .26));
     style.setProperty('--copy-opacity', copy);
     style.setProperty('--copy-shift', -36 * (1 - copy) + 'px');
-    style.setProperty('--phone-opacity', 1 - smoothStep((phase - .95) / .05));
+    style.setProperty('--phone-opacity', split ? 1 - smoothStep(settle / .65) : 1);
     style.setProperty('--screen-opacity', handoff);
     style.setProperty('--controls-opacity', handoff);
     const uncover = smoothStep((distance - approach - travel) / headerHeight);
     document.documentElement.style.setProperty('--dz-nav', -headerHeight * (1 - copy) * (1 - uncover) + 'px');
     // Tras la coincidencia 3D/HTML, desplazar el mismo papel hacia el panel.
-    const liveWidth = glass * zoom * 432 / 512;
+    const projected = glass * zoom * 432 / 512;
+    const liveWidth = projected + (split ? (paperWidth - projected) * settle : 0);
+    style.setProperty('--paper-height', visibleHeight);
+    // El panel entra con un desplazamiento corto aunque el scroll recorra
+    // toda la distancia de la transición.
+    demo.style.setProperty('--panel-shift', Math.min(0, distance - approach - travel) + 35 * (1 - settle) + 'px');
     const x = width / 2 + (split ? Math.min(width * .239, 322) * settle : 0);
     const y = height / 2;
     style.setProperty('--paper-width', liveWidth + 'px');
     style.setProperty('--paper-x', x + 'px');
     style.setProperty('--paper-y', y + 'px');
-    style.setProperty('--backdrop', smoothStep((phase - .94) / .06));
+    style.setProperty('--backdrop', split ? smoothStep(settle / .65) : 0);
     style.setProperty('--panel', smoothStep(settle / .8));
     phone.dispatchEvent(new Event('dz-paint'));
     demo.style.setProperty('--demo-opacity', smoothStep((settle - .22) / .65));
@@ -173,6 +184,13 @@
   ];
   let step = 0;
 
+  // Con Tab se puede alcanzar el botón antes de que aparezca el panel.
+  action.addEventListener('focus', () => {
+    if (geometry?.split && Number(demo.style.getPropertyValue('--demo-opacity')) < 1) {
+      demo.scrollIntoView({ block: 'start', behavior: 'instant' });
+      draw();
+    }
+  });
   action.hidden = false;
   action.addEventListener('click', () => {
     steps[step].removeAttribute('aria-current');
