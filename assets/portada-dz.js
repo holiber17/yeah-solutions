@@ -38,7 +38,12 @@
     if (!geometry) return;
     const { headerHeight, approach, travel, width, height, dx, dy, glass, paperWidth, split } = geometry;
     const distance = headerHeight - sequence.getBoundingClientRect().top;
-    const phase = distance / approach;
+    // El giro y la venta dependen del mismo scroll que el zoom.
+    // Una breve zona frontal separa el giro del avance de la cámara.
+    const progress = Math.max(0, distance / approach);
+    phone.style.setProperty('--turn', smoothStep(progress / .40));
+    phone.style.setProperty('--sale', smoothStep((progress - .13) / .21));
+    const phase = Math.max(0, (progress - .44) / .56);
     const copy = 1 - smoothStep(phase / .32);
     const move = smoothStep(phase / .52);
     const zoomProgress = smoothStep(phase / .90);
@@ -111,14 +116,14 @@
       sequence.removeAttribute('data-motion');
       sequence.removeAttribute('data-split');
       document.documentElement.style.removeProperty('--dz-nav');
-      for (const key of ['--approach','--camera-zoom','--phone-zoom','--clear-screen']) phone.style.removeProperty(key);
+      for (const key of ['--turn','--sale','--approach','--camera-zoom','--phone-zoom','--clear-screen']) phone.style.removeProperty(key);
       hero.inert = tour.inert = false;
       skip.hidden = true;
       tour.removeAttribute('data-motion');
       staticTicket.hidden = false;
       return;
     }
-    const approach = Math.round(Math.min(980, Math.max(465, height * 1.05)));
+    const approach = Math.round(Math.min(1320, Math.max(625, height * 1.4)));
     const travel = split ? Math.round(Math.min(540, height * .66)) : 62;
     const paperWidth = Math.min(width * (split ? .40 : .94), (height - (split ? 128 : 110)) * paper.width / paper.height, 550);
     sequence.style.setProperty('--header-height', headerHeight + 'px');

@@ -2077,10 +2077,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 
     /* ---------- estado y movimiento ---------- */
     var secuencia = escena.closest('.dz-sequence');
-    var intro = { giro: 0, venta: 0 };
     function actualizar() {
       var sp = Number(escena.style.getPropertyValue('--approach'));
-      var giro = intro.giro + (1 - intro.giro) * sp;
+      var giro = Number(escena.style.getPropertyValue('--turn'));
       var aumento = Number(escena.style.getPropertyValue('--camera-zoom')) || 1;
       cam.position.z = pantalla.position.z + (hh / tanF - pantalla.position.z) / aumento;
       borde.position.set(-1.22, 2.15 - 4.3 * giro, 0.56);
@@ -2091,19 +2090,17 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       telSombra.position.set(.25,tel.position.y - .35,-.9);
       telSombra.scale.set(3.4,5.2,1);
       telSombra.material.opacity = .42 * (1 - sp);
-      mezclaDZ.value = Math.max(intro.venta, sp);
+      mezclaDZ.value = Number(escena.style.getPropertyValue('--sale'));
       salidaDZ.value = Number(escena.style.getPropertyValue('--clear-screen'));
     }
     function pintar() { renderer.render(scene, cam); }
 
     /* ---------- bucle: el ticker de GSAP, solo con la escena a la vista ---------- */
-    var activo = false, visible = true, lentos = 0, cuadros = 0, bajo = false, medio = false;
+    var activo = false, visible = true, lentos = 0, cuadros = 0, bajo = false;
     function cuadro(tiempo, delta) {
-      /* sin tocar nada por 10 s, basta con la mitad de cuadros */
-      if (intro.venta === 1 && !escena.hasAttribute('data-render')) return;
+      if (!escena.hasAttribute('data-render')) return;
       escena.removeAttribute('data-render');
       if (secuencia.hasAttribute('data-motion') && secuencia.style.getPropertyValue('--phone-opacity') === '0') return;
-      if (!Number(escena.style.getPropertyValue('--approach')) && performance.now() - mano > 10000 && (medio = !medio)) return;
       var dt = Math.min(0.05, delta / 1000);
       if (!bajo) {
         if (delta > 34) lentos++;
@@ -2133,11 +2130,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
       escena.classList.add('dz-texture');
       actualizar(0); pintar();
       cv.style.opacity = '1';
-      var entrada = gsap.timeline({ onComplete: function () { actualizar(); pintar(); } })
-        .to(intro, { giro: 1, duration: 1.02, ease: 'sine.inOut' }, 0.16)
-        .to(intro, { venta: 1, duration: 0.44, ease: 'power1.inOut' }, 0.82);
-      if (PAUSADO || Number(escena.style.getPropertyValue('--approach')) > 0) entrada.progress(1);
-      quitar.push(function () { entrada.kill(); });
       encender();
     }
     if (renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(scene, cam).then(entrar, entrar);
