@@ -586,7 +586,7 @@
   }
   /* un solo pedido de cuadro pendiente: si ya hay uno, no se pide otro */
   function arrancar() {
-    if (quietud() || document.hidden || !gallery.open) return;
+    if (quietud() || document.hidden || galleryClosed()) return;
     if (corriendo && idRaf) return;
     soltarCuadro();
     corriendo = true; previo = performance.now(); idRaf = pedirCuadro();
@@ -1408,11 +1408,12 @@
 
 
   const gallery = document.querySelector('#catalogo');
+  const galleryClosed = () => gallery.tagName === 'DIALOG' && !gallery.open;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   function applyMotion() {
     REDUCIDO = reduceMotion.matches;
     PAUSADO = gallery.querySelector('[data-pause]').getAttribute('aria-pressed') === 'true';
-    if (quietud() || !gallery.open) {
+    if (quietud() || galleryClosed()) {
       detener();
       activos.forEach(function (t) { if (t.quieto) t.quieto(false); });
     } else arrancar();

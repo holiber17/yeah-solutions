@@ -1,0 +1,4 @@
+:HL["/yeah-solutions/_next/static/css/cb84bcc3d14b31af.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"proyectos","h":96,"c":"$Q2"}]]
+0:{"b":"vmp9WLvYZF2SlUt478bff","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
