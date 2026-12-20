@@ -1,3 +1,3 @@
-:HL["/yeah-solutions/_next/static/css/56a4abc2a7bad079.css","style"]
+:HL["/yeah-solutions/_next/static/css/1180649deab9ec1d.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"DvWnD2EdM_-zBl0pZ-xpW","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"KnnFBloqeB282i5dE5bn6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
