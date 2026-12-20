@@ -1,4 +1,5 @@
-:HL["/yeah-solutions/_next/static/css/8b3a18f8c43e6012.css","style"]
+:HL["/yeah-solutions/_next/static/css/cb84bcc3d14b31af.css","style"]
+:HL["/yeah-solutions/_next/static/css/0d8c6292e3573073.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"proyectos","h":96,"c":"$Q2"}]]
-0:{"b":"u1lmsiUl3SLnkAgNPwrfs","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"0ZlDojwyNr5bNXIjQoCn-","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
