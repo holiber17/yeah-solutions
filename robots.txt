@@ -1,4 +1,5 @@
-User-agent: *
+User-Agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: https://yeah-solutions.com/sitemap.xml
