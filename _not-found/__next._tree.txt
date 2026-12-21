@@ -1,5 +1,5 @@
-:HL["/yeah-solutions/_next/static/css/94dde530aae151a5.css","style"]
+:HL["/yeah-solutions/_next/static/css/94568c2b9cce4759.css","style"]
 :HL["/yeah-solutions/_next/static/css/157999388a597dba.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"fTJtfu4cuQLQdo4L9zdjo","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"aqJF3Pn2yLTgW8aBO7a_c","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

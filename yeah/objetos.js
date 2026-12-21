@@ -1426,7 +1426,7 @@
       near.unobserve(entry.target);
       encolar(() => construirEscenario(entry.target));
     }
-  },{rootMargin:'240px 0px'});
+  },{rootMargin:'600px 0px'});
   applyMotion();
   for (const el of gallery.querySelectorAll('[data-toy]')) near.observe(el);
 })();
