@@ -2,4 +2,4 @@
 :HL["/yeah-solutions/_next/static/css/4b1ef56eba2907ac.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"servicios","h":96,"c":"$Q2"}]]
-0:{"b":"RkRhhOCxV-iTJ6E_gnT1A","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"1XhBtMSsUnEPg14IoOlsB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
